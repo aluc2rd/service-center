@@ -1,0 +1,13 @@
+# GitHub Linguist: явно учитываем исходники проекта.
+# Без этих правил после force-push GitHub может показывать только HTML
+# из старого начального коммита, пока не пересчитает статистику.
+*.php  linguist-detectable=true linguist-language=PHP
+*.ts   linguist-detectable=true linguist-language=TypeScript
+*.tsx  linguist-detectable=true linguist-language=TypeScript
+*.js   linguist-detectable=true linguist-language=JavaScript
+*.css  linguist-detectable=true linguist-language=CSS
+*.sql  linguist-detectable=true linguist-language=SQL
+
+# Служебные и бинарные файлы не должны попадать в языковую статистику.
+*.json linguist-detectable=false
+*.svg  linguist-detectable=false
