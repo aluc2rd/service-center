@@ -40,3 +40,6 @@ frontend/.env.*
 /tools/
 /dist/
 /indexE*.html
+
+# старые скриншоты frontend
+/frontend/docs/
