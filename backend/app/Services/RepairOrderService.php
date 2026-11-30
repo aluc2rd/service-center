@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Services;
+
+use App\Repositories\RepairOrderRepository;
+
+/**
+ * Бизнес-правила списка заявок: белый список сортировки,
+ * нормализация фильтров и границы пагинации.
+ */
+class RepairOrderService
+{
+    public const DEFAULT_PER_PAGE = 15;
+
+    public const MAX_PER_PAGE = 100;
+
+    /**
+     * Белый список сортировки: параметр из запроса -> выражение в SQL.
+     * В ORDER BY попадает только значение из этой карты, поэтому
+     * sort=received_at; DROP TABLE repair_order безопасен: ключа нет —
+     * берётся значение по умолчанию.
+     */
+    public const SORTABLE = [
+        'repair_order_id' => 'ro.repair_order_id',
+        'received_at' => 'ro.received_at',
+        'client_last_name' => 'c.last_name',
+        'status_name' => 'rs.name',
+        'planned_ready_on' => 'ro.planned_ready_on',
+        'device_model' => 'dm.name',
+        'device_type' => 'dt.name',
+        'claimed_defect' => 'ro.claimed_defect',
+        'accepted_employee' => "TRIM(acc.last_name || ' ' || acc.first_name)",
+    ];
+
+    public const DEFAULT_SORT = 'ro.received_at';
+
+    public const SUBMISSION_METHODS = ['онлайн', 'в пункте', 'курьер'];
+
+    public function __construct(private readonly RepairOrderRepository $orders)
+    {
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{data: array<int, array<string, mixed>>, meta: array<string, int>}
+     */
+    public function list(array $filters): array
+    {
+        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = (int) ($filters['per_page'] ?? self::DEFAULT_PER_PAGE);
+        $perPage = min(max($perPage, 1), self::MAX_PER_PAGE);
+
+        return $this->orders->paginate(
+            $this->normalizeFilters($filters),
+            $this->sortColumn($filters['sort'] ?? null),
+            $this->sortDirection($filters['order'] ?? null),
+            $page,
+            $perPage,
+        );
+    }
+
+    /** @return array<string, mixed>|null */
+    public function find(int $repairOrderId): ?array
+    {
+        return $this->orders->find($repairOrderId);
+    }
+
+    /**
+     * Агрегаты для экрана статистики.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function stats(array $filters): array
+    {
+        $from = $filters['received_from'] ?? null;
+        $to = $filters['received_to'] ?? null;
+
+        return $this->orders->stats(
+            is_string($from) ? $from : null,
+            is_string($to) ? $to : null,
+        );
+    }
+    public function sortColumn(?string $sort): string
+    {
+        return self::SORTABLE[$sort] ?? self::DEFAULT_SORT;
+    }
+
+    public function sortDirection(?string $order): string
+    {
+        $direction = strtolower((string) $order);
+
+        return in_array($direction, ['asc', 'desc'], true) ? $direction : 'desc';
+    }
+
+    /**
+     * Приводим входные данные к виду, который ждёт репозиторий:
+     * пустые строки превращаются в null, числа — в int.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    private function normalizeFilters(array $filters): array
+    {
+        $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
+
+        return [
+            'search' => $search === '' ? null : $search,
+            'status_id' => isset($filters['status_id']) ? (int) $filters['status_id'] : null,
+            'device_type_id' => isset($filters['device_type_id']) ? (int) $filters['device_type_id'] : null,
+            'submission_method' => $filters['submission_method'] ?? null,
+            'received_from' => $filters['received_from'] ?? null,
+            'received_to' => $filters['received_to'] ?? null,
+        ];
+    }
+}

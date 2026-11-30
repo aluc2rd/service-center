@@ -1,0 +1,42 @@
+# временные каталоги проверок и сборки
+.tmp-build/
+.tmp-tests/
+.tmp-app/
+.tmp-tools/
+.tmp-old-backend/
+
+# артефакты, дублирующие .gitignore внутри проектов
+backend/.localdb/
+backend/vendor/
+frontend/node_modules/
+frontend/dist/
+react-app/node_modules/
+react-app/dist/
+
+# рабочее дерево DSH
+.agents/
+
+# локальные секреты и runtime-логи
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/storage/logs/*.log
+
+# локальный env frontend (в репозиторий — только .env.example)
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# готовые архивы не коммитим
+*.zip
+
+# в публичный репозиторий — только корневой README
+*.md
+!/README.md
+
+# неиспользуемые артефакты дизайна и разработки
+/docs/
+/react-app/
+/tools/
+/dist/
+/indexE*.html

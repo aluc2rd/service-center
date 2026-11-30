@@ -1,0 +1,1699 @@
+--
+-- PostgreSQL database dump
+--
+
+\restrict 3tBtwfaxjVnm21jCFqxYaqWTbhEI3q6iifwdLKXG1rj0f0yz33n857qg5KZc8iW
+
+-- Dumped from database version 18.6
+-- Dumped by pg_dump version 18.6
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_request_status_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_primary_order_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_device_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_client_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_assigned_employee_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_accepted_employee_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.performed_work DROP CONSTRAINT IF EXISTS performed_work_work_type_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.performed_work DROP CONSTRAINT IF EXISTS performed_work_repair_order_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.payment DROP CONSTRAINT IF EXISTS payment_repair_order_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.payment DROP CONSTRAINT IF EXISTS payment_employee_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.installed_part DROP CONSTRAINT IF EXISTS installed_part_repair_order_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.installed_part DROP CONSTRAINT IF EXISTS installed_part_part_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.device_model DROP CONSTRAINT IF EXISTS device_model_device_type_id_fkey;
+ALTER TABLE IF EXISTS ONLY public.device DROP CONSTRAINT IF EXISTS device_device_model_id_fkey;
+DROP INDEX IF EXISTS public.repair_order_request_status_id_idx;
+DROP INDEX IF EXISTS public.repair_order_primary_order_id_idx;
+DROP INDEX IF EXISTS public.repair_order_device_id_idx;
+DROP INDEX IF EXISTS public.repair_order_client_id_idx;
+DROP INDEX IF EXISTS public.repair_order_assigned_employee_id_idx;
+DROP INDEX IF EXISTS public.repair_order_accepted_employee_id_idx;
+DROP INDEX IF EXISTS public.performed_work_work_type_id_idx;
+DROP INDEX IF EXISTS public.payment_repair_order_id_idx;
+DROP INDEX IF EXISTS public.payment_employee_id_idx;
+DROP INDEX IF EXISTS public.installed_part_part_id_idx;
+DROP INDEX IF EXISTS public.device_model_device_type_id_idx;
+DROP INDEX IF EXISTS public.device_device_model_id_idx;
+ALTER TABLE IF EXISTS ONLY public.work_type DROP CONSTRAINT IF EXISTS work_type_pkey;
+ALTER TABLE IF EXISTS ONLY public.work_type DROP CONSTRAINT IF EXISTS work_type_name_key;
+ALTER TABLE IF EXISTS ONLY public.request_status DROP CONSTRAINT IF EXISTS request_status_pkey;
+ALTER TABLE IF EXISTS ONLY public.request_status DROP CONSTRAINT IF EXISTS request_status_name_key;
+ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_pkey;
+ALTER TABLE IF EXISTS ONLY public.performed_work DROP CONSTRAINT IF EXISTS performed_work_pkey;
+ALTER TABLE IF EXISTS ONLY public.payment DROP CONSTRAINT IF EXISTS payment_pkey;
+ALTER TABLE IF EXISTS ONLY public.part DROP CONSTRAINT IF EXISTS part_pkey;
+ALTER TABLE IF EXISTS ONLY public.part DROP CONSTRAINT IF EXISTS part_article_key;
+ALTER TABLE IF EXISTS ONLY public.installed_part DROP CONSTRAINT IF EXISTS installed_part_pkey;
+ALTER TABLE IF EXISTS ONLY public.employee DROP CONSTRAINT IF EXISTS employee_tab_number_key;
+ALTER TABLE IF EXISTS ONLY public.employee DROP CONSTRAINT IF EXISTS employee_pkey;
+ALTER TABLE IF EXISTS ONLY public.device_type DROP CONSTRAINT IF EXISTS device_type_pkey;
+ALTER TABLE IF EXISTS ONLY public.device_type DROP CONSTRAINT IF EXISTS device_type_name_key;
+ALTER TABLE IF EXISTS ONLY public.device DROP CONSTRAINT IF EXISTS device_serial_number_key;
+ALTER TABLE IF EXISTS ONLY public.device DROP CONSTRAINT IF EXISTS device_pkey;
+ALTER TABLE IF EXISTS ONLY public.device_model DROP CONSTRAINT IF EXISTS device_model_pkey;
+ALTER TABLE IF EXISTS ONLY public.client DROP CONSTRAINT IF EXISTS client_pkey;
+ALTER TABLE IF EXISTS ONLY public.client DROP CONSTRAINT IF EXISTS client_email_key;
+DROP TABLE IF EXISTS public.work_type;
+DROP TABLE IF EXISTS public.request_status;
+DROP TABLE IF EXISTS public.repair_order;
+DROP TABLE IF EXISTS public.performed_work;
+DROP TABLE IF EXISTS public.payment;
+DROP TABLE IF EXISTS public.part;
+DROP TABLE IF EXISTS public.installed_part;
+DROP TABLE IF EXISTS public.employee;
+DROP TABLE IF EXISTS public.device_type;
+DROP TABLE IF EXISTS public.device_model;
+DROP TABLE IF EXISTS public.device;
+DROP TABLE IF EXISTS public.client;
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- Name: client; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.client (
+    client_id integer NOT NULL,
+    email text NOT NULL,
+    last_name text NOT NULL,
+    first_name text NOT NULL,
+    middle_name text,
+    phone text NOT NULL,
+    registered_at timestamp with time zone DEFAULT now() NOT NULL,
+    city text NOT NULL,
+    CONSTRAINT client_phone_check CHECK ((phone ~ '^\+7[0-9]{10}$'::text))
+);
+
+
+--
+-- Name: TABLE client; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.client IS 'Клиент';
+
+
+--
+-- Name: COLUMN client.client_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.client.client_id IS 'ID клиента';
+
+
+--
+-- Name: COLUMN client.email; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.client.email IS 'Электронная почта (уникальная, логин кабинета)';
+
+
+--
+-- Name: COLUMN client.last_name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.client.last_name IS 'Фамилия';
+
+
+--
+-- Name: COLUMN client.first_name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.client.first_name IS 'Имя';
+
+
+--
+-- Name: COLUMN client.middle_name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.client.middle_name IS 'Отчество';
+
+
+--
+-- Name: COLUMN client.phone; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.client.phone IS 'Телефон в формате +7XXXXXXXXXX';
+
+
+--
+-- Name: COLUMN client.registered_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.client.registered_at IS 'Дата и время регистрации';
+
+
+--
+-- Name: COLUMN client.city; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.client.city IS 'Город';
+
+
+--
+-- Name: client_client_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.client ALTER COLUMN client_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.client_client_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: device; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.device (
+    device_id integer NOT NULL,
+    serial_number text,
+    device_model_id integer NOT NULL,
+    produced_year integer,
+    note text,
+    CONSTRAINT device_produced_year_check CHECK ((produced_year >= 1990))
+);
+
+
+--
+-- Name: TABLE device; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.device IS 'Устройство';
+
+
+--
+-- Name: COLUMN device.device_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device.device_id IS 'ID устройства';
+
+
+--
+-- Name: COLUMN device.serial_number; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device.serial_number IS 'Серийный номер (NULL — номер не читается)';
+
+
+--
+-- Name: COLUMN device.device_model_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device.device_model_id IS 'Код модели';
+
+
+--
+-- Name: COLUMN device.produced_year; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device.produced_year IS 'Год выпуска';
+
+
+--
+-- Name: COLUMN device.note; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device.note IS 'Примечание';
+
+
+--
+-- Name: device_device_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.device ALTER COLUMN device_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.device_device_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: device_model; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.device_model (
+    device_model_id integer NOT NULL,
+    device_type_id integer NOT NULL,
+    name text NOT NULL,
+    manufacturer text NOT NULL,
+    released_year integer,
+    CONSTRAINT device_model_released_year_check CHECK ((released_year >= 1990))
+);
+
+
+--
+-- Name: TABLE device_model; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.device_model IS 'Модель устройства (справочник)';
+
+
+--
+-- Name: COLUMN device_model.device_model_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device_model.device_model_id IS 'Код модели';
+
+
+--
+-- Name: COLUMN device_model.device_type_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device_model.device_type_id IS 'Код типа';
+
+
+--
+-- Name: COLUMN device_model.name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device_model.name IS 'Наименование модели';
+
+
+--
+-- Name: COLUMN device_model.manufacturer; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device_model.manufacturer IS 'Производитель';
+
+
+--
+-- Name: COLUMN device_model.released_year; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device_model.released_year IS 'Год начала выпуска';
+
+
+--
+-- Name: device_model_device_model_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.device_model ALTER COLUMN device_model_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.device_model_device_model_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: device_type; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.device_type (
+    device_type_id integer NOT NULL,
+    name text NOT NULL
+);
+
+
+--
+-- Name: TABLE device_type; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.device_type IS 'Тип устройства (справочник)';
+
+
+--
+-- Name: COLUMN device_type.device_type_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device_type.device_type_id IS 'Код типа';
+
+
+--
+-- Name: COLUMN device_type.name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.device_type.name IS 'Наименование типа';
+
+
+--
+-- Name: device_type_device_type_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.device_type ALTER COLUMN device_type_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.device_type_device_type_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: employee; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.employee (
+    employee_id integer NOT NULL,
+    tab_number text NOT NULL,
+    last_name text NOT NULL,
+    first_name text NOT NULL,
+    specialization text,
+    phone text,
+    hired_on date NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    CONSTRAINT employee_phone_check CHECK ((phone ~ '^\+7[0-9]{10}$'::text))
+);
+
+
+--
+-- Name: TABLE employee; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.employee IS 'Сотрудник';
+
+
+--
+-- Name: COLUMN employee.employee_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.employee.employee_id IS 'ID сотрудника';
+
+
+--
+-- Name: COLUMN employee.tab_number; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.employee.tab_number IS 'Табельный номер';
+
+
+--
+-- Name: COLUMN employee.last_name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.employee.last_name IS 'Фамилия';
+
+
+--
+-- Name: COLUMN employee.first_name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.employee.first_name IS 'Имя';
+
+
+--
+-- Name: COLUMN employee.specialization; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.employee.specialization IS 'Специализация (NULL — универсальный мастер)';
+
+
+--
+-- Name: COLUMN employee.phone; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.employee.phone IS 'Телефон в формате +7XXXXXXXXXX';
+
+
+--
+-- Name: COLUMN employee.hired_on; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.employee.hired_on IS 'Дата приёма на работу';
+
+
+--
+-- Name: COLUMN employee.is_active; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.employee.is_active IS 'Работает ли сейчас';
+
+
+--
+-- Name: employee_employee_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.employee ALTER COLUMN employee_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.employee_employee_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: installed_part; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.installed_part (
+    repair_order_id integer NOT NULL,
+    part_id integer NOT NULL,
+    qty integer NOT NULL,
+    price_at_install numeric(10,2) NOT NULL,
+    installed_on date NOT NULL,
+    CONSTRAINT installed_part_price_at_install_check CHECK ((price_at_install >= (0)::numeric)),
+    CONSTRAINT installed_part_qty_check CHECK ((qty > 0))
+);
+
+
+--
+-- Name: TABLE installed_part; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.installed_part IS 'Установленная запчасть (связующая: заявка — запчасть)';
+
+
+--
+-- Name: COLUMN installed_part.repair_order_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.installed_part.repair_order_id IS 'Номер заявки (часть составного PK)';
+
+
+--
+-- Name: COLUMN installed_part.part_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.installed_part.part_id IS 'ID запчасти (часть составного PK)';
+
+
+--
+-- Name: COLUMN installed_part.qty; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.installed_part.qty IS 'Количество';
+
+
+--
+-- Name: COLUMN installed_part.price_at_install; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.installed_part.price_at_install IS 'Цена на момент установки';
+
+
+--
+-- Name: COLUMN installed_part.installed_on; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.installed_part.installed_on IS 'Дата установки';
+
+
+--
+-- Name: part; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.part (
+    part_id integer NOT NULL,
+    article text NOT NULL,
+    name text NOT NULL,
+    price numeric(10,2) NOT NULL,
+    stock_qty integer DEFAULT 0 NOT NULL,
+    stock_checked_on date,
+    warranty_days integer DEFAULT 36 NOT NULL,
+    CONSTRAINT part_price_check CHECK ((price >= (0)::numeric)),
+    CONSTRAINT part_stock_qty_check CHECK ((stock_qty >= 0)),
+    CONSTRAINT part_warranty_days_check CHECK ((warranty_days >= 0))
+);
+
+
+--
+-- Name: TABLE part; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.part IS 'Запчасть (складской справочник)';
+
+
+--
+-- Name: COLUMN part.part_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.part.part_id IS 'ID запчасти';
+
+
+--
+-- Name: COLUMN part.article; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.part.article IS 'Артикул';
+
+
+--
+-- Name: COLUMN part.name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.part.name IS 'Наименование';
+
+
+--
+-- Name: COLUMN part.price; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.part.price IS 'Цена для клиента';
+
+
+--
+-- Name: COLUMN part.stock_qty; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.part.stock_qty IS 'Остаток на складе';
+
+
+--
+-- Name: COLUMN part.stock_checked_on; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.part.stock_checked_on IS 'Дата последней складской проверки (инвентаризации)';
+
+
+--
+-- Name: COLUMN part.warranty_days; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.part.warranty_days IS 'Гарантийный срок по политике, дней';
+
+
+--
+-- Name: part_part_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.part ALTER COLUMN part_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.part_part_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: payment; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.payment (
+    payment_id integer NOT NULL,
+    repair_order_id integer NOT NULL,
+    employee_id integer NOT NULL,
+    paid_at timestamp with time zone DEFAULT now() NOT NULL,
+    amount numeric(10,2) NOT NULL,
+    payment_method text NOT NULL,
+    purpose text NOT NULL,
+    CONSTRAINT payment_amount_check CHECK ((amount > (0)::numeric)),
+    CONSTRAINT payment_payment_method_check CHECK ((payment_method = ANY (ARRAY['наличные'::text, 'карта'::text, 'перевод'::text]))),
+    CONSTRAINT payment_purpose_check CHECK ((purpose = ANY (ARRAY['предоплата'::text, 'окончательный расчёт'::text])))
+);
+
+
+--
+-- Name: TABLE payment; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.payment IS 'Платёж';
+
+
+--
+-- Name: COLUMN payment.payment_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.payment.payment_id IS 'ID платежа';
+
+
+--
+-- Name: COLUMN payment.repair_order_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.payment.repair_order_id IS 'Номер заявки';
+
+
+--
+-- Name: COLUMN payment.employee_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.payment.employee_id IS 'ID сотрудника, принявшего оплату';
+
+
+--
+-- Name: COLUMN payment.paid_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.payment.paid_at IS 'Дата и время платежа';
+
+
+--
+-- Name: COLUMN payment.amount; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.payment.amount IS 'Сумма платежа';
+
+
+--
+-- Name: COLUMN payment.payment_method; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.payment.payment_method IS 'Способ оплаты';
+
+
+--
+-- Name: COLUMN payment.purpose; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.payment.purpose IS 'Назначение платежа';
+
+
+--
+-- Name: payment_payment_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.payment ALTER COLUMN payment_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.payment_payment_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: performed_work; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.performed_work (
+    repair_order_id integer NOT NULL,
+    work_type_id integer NOT NULL,
+    performed_on date NOT NULL,
+    actual_hours numeric(4,2),
+    price_at_work numeric(10,2) NOT NULL,
+    note text,
+    CONSTRAINT performed_work_actual_hours_check CHECK ((actual_hours > (0)::numeric)),
+    CONSTRAINT performed_work_price_at_work_check CHECK ((price_at_work >= (0)::numeric))
+);
+
+
+--
+-- Name: TABLE performed_work; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.performed_work IS 'Выполненная работа (связующая: заявка — вид работы)';
+
+
+--
+-- Name: COLUMN performed_work.repair_order_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.performed_work.repair_order_id IS 'Номер заявки (часть составного PK)';
+
+
+--
+-- Name: COLUMN performed_work.work_type_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.performed_work.work_type_id IS 'Код вида работы (часть составного PK)';
+
+
+--
+-- Name: COLUMN performed_work.performed_on; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.performed_work.performed_on IS 'Дата выполнения';
+
+
+--
+-- Name: COLUMN performed_work.actual_hours; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.performed_work.actual_hours IS 'Фактическая длительность, ч';
+
+
+--
+-- Name: COLUMN performed_work.price_at_work; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.performed_work.price_at_work IS 'Цена на момент выполнения';
+
+
+--
+-- Name: COLUMN performed_work.note; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.performed_work.note IS 'Комментарий';
+
+
+--
+-- Name: repair_order; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.repair_order (
+    repair_order_id integer NOT NULL,
+    client_id integer NOT NULL,
+    device_id integer NOT NULL,
+    request_status_id integer NOT NULL,
+    accepted_employee_id integer NOT NULL,
+    assigned_employee_id integer,
+    primary_order_id integer,
+    received_at timestamp with time zone DEFAULT now() NOT NULL,
+    submission_method text NOT NULL,
+    claimed_defect text NOT NULL,
+    intake_condition text,
+    diagnostics_result text,
+    planned_ready_on date,
+    issued_at timestamp with time zone,
+    quality_rating integer,
+    CONSTRAINT repair_order_claimed_defect_len_check CHECK ((char_length(claimed_defect) >= 30)),
+    CONSTRAINT repair_order_issued_after_received_check CHECK (((issued_at IS NULL) OR (issued_at > received_at))),
+    CONSTRAINT repair_order_planned_not_earlier_check CHECK (((planned_ready_on IS NULL) OR (planned_ready_on >= (received_at)::date))),
+    CONSTRAINT repair_order_quality_rating_check CHECK (((quality_rating >= 1) AND (quality_rating <= 5))),
+    CONSTRAINT repair_order_submission_method_check CHECK ((submission_method = ANY (ARRAY['онлайн'::text, 'в пункте'::text, 'курьер'::text])))
+);
+
+
+--
+-- Name: TABLE repair_order; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.repair_order IS 'Заявка на ремонт';
+
+
+--
+-- Name: COLUMN repair_order.repair_order_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.repair_order_id IS 'Номер заявки';
+
+
+--
+-- Name: COLUMN repair_order.client_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.client_id IS 'ID клиента';
+
+
+--
+-- Name: COLUMN repair_order.device_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.device_id IS 'ID устройства';
+
+
+--
+-- Name: COLUMN repair_order.request_status_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.request_status_id IS 'Код статуса';
+
+
+--
+-- Name: COLUMN repair_order.accepted_employee_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.accepted_employee_id IS 'ID принявшего сотрудника';
+
+
+--
+-- Name: COLUMN repair_order.assigned_employee_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.assigned_employee_id IS 'ID исполнителя (NULL — не назначен)';
+
+
+--
+-- Name: COLUMN repair_order.primary_order_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.primary_order_id IS 'Номер первичной заявки (NULL — обращение первичное)';
+
+
+--
+-- Name: COLUMN repair_order.received_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.received_at IS 'Дата и время приёмки';
+
+
+--
+-- Name: COLUMN repair_order.submission_method; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.submission_method IS 'Способ подачи заявки';
+
+
+--
+-- Name: COLUMN repair_order.claimed_defect; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.claimed_defect IS 'Заявленная неисправность';
+
+
+--
+-- Name: COLUMN repair_order.intake_condition; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.intake_condition IS 'Состояние и комплектность при приёмке';
+
+
+--
+-- Name: COLUMN repair_order.diagnostics_result; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.diagnostics_result IS 'Результаты диагностики';
+
+
+--
+-- Name: COLUMN repair_order.planned_ready_on; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.planned_ready_on IS 'Плановая дата выдачи';
+
+
+--
+-- Name: COLUMN repair_order.issued_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.issued_at IS 'Фактическая дата и время выдачи';
+
+
+--
+-- Name: COLUMN repair_order.quality_rating; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.repair_order.quality_rating IS 'Оценка качества ремонта, 1..5; NULL - заявка ещё не оценена';
+
+
+--
+-- Name: repair_order_repair_order_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.repair_order ALTER COLUMN repair_order_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.repair_order_repair_order_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: request_status; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.request_status (
+    request_status_id integer NOT NULL,
+    name text NOT NULL
+);
+
+
+--
+-- Name: TABLE request_status; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.request_status IS 'Статус заявки (справочник)';
+
+
+--
+-- Name: COLUMN request_status.request_status_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.request_status.request_status_id IS 'Код статуса';
+
+
+--
+-- Name: COLUMN request_status.name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.request_status.name IS 'Наименование статуса';
+
+
+--
+-- Name: request_status_request_status_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.request_status ALTER COLUMN request_status_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.request_status_request_status_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: work_type; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.work_type (
+    work_type_id integer NOT NULL,
+    name text NOT NULL,
+    norm_hours numeric(4,2) NOT NULL,
+    price numeric(10,2) NOT NULL,
+    warranty_days integer DEFAULT 90 NOT NULL,
+    CONSTRAINT work_type_norm_hours_check CHECK ((norm_hours > (0)::numeric)),
+    CONSTRAINT work_type_price_check CHECK ((price >= (0)::numeric)),
+    CONSTRAINT work_type_warranty_days_check CHECK ((warranty_days >= 0))
+);
+
+
+--
+-- Name: TABLE work_type; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.work_type IS 'Вид работы (прейскурант)';
+
+
+--
+-- Name: COLUMN work_type.work_type_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.work_type.work_type_id IS 'Код вида работы';
+
+
+--
+-- Name: COLUMN work_type.name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.work_type.name IS 'Наименование работы';
+
+
+--
+-- Name: COLUMN work_type.norm_hours; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.work_type.norm_hours IS 'Норматив времени, ч';
+
+
+--
+-- Name: COLUMN work_type.price; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.work_type.price IS 'Цена работы актуальная';
+
+
+--
+-- Name: COLUMN work_type.warranty_days; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.work_type.warranty_days IS 'Гарантийный срок по политике, дней';
+
+
+--
+-- Name: work_type_work_type_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.work_type ALTER COLUMN work_type_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.work_type_work_type_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Data for Name: client; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.client (client_id, email, last_name, first_name, middle_name, phone, registered_at, city) FROM stdin;
+1	a.petrov@mail.ru	Петров	Алексей	Иванович	+79211234567	2026-03-12 20:42:00+04	Санкт-Петербург
+2	olga.s@gmail.com	Смирнова	Ольга	Павловна	+79031234567	2026-04-02 09:15:00+04	Москва
+3	ivanov_d@yandex.ru	Иванов	Дмитрий	Сергеевич	+79161234567	2026-05-18 22:03:00+04	Москва
+4	m.sidorova@list.ru	Сидорова	Мария	Николаевна	+79271234567	2026-06-01 13:30:00+04	Казань
+5	mikhail.k@outlook.com	Кузнецов	Михаил	Андреевич	+79051234567	2026-06-20 18:55:00+04	Нижний Новгород
+6	t.vasilieva@mail.ru	Васильева	Татьяна	Игоревна	+79171234567	2026-07-15 11:08:00+04	Самара
+7	egor.moroz@icloud.com	Морозов	Егор	\N	+79991234567	2026-09-20 23:47:00+04	Москва
+8	n.volkova@bk.ru	Волкова	Наталья	Дмитриевна	+79261234567	2026-07-15 15:22:00+04	Москва
+9	k.vasiliev@mail.ru	Васильев	Константин	Олегович	+79211234568	2026-10-01 11:00:00+04	Санкт-Петербург
+10	a.smirnov@gmail.com	Смирнов	Андрей	Петрович	+79031234568	2026-10-15 15:30:00+04	Москва
+11	a.novikov@yandex.ru	Новиков	Артем	Владимирович	+79001234567	2026-11-01 10:00:00+04	Москва
+\.
+
+
+--
+-- Data for Name: device; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.device (device_id, serial_number, device_model_id, produced_year, note) FROM stdin;
+1	FVFXC1ABCD01	1	2021	Сколы на корпусе
+2	RF8M21QWXYZK	2	2022	\N
+3	\N	3	2023	Серийный номер не читается после замены задней крышки
+4	\N	3	2023	Номер стёрт при эксплуатации
+5	PF3KHX7701	4	2019	\N
+6	CPQ-LTE-0042	5	1990	Ретро-ноутбук, коллекционный экземпляр
+7	DMPX94QR21	6	2021	\N
+8	GH2XW1KL08	7	2023	\N
+9	AP299120XL	8	2023	Комплектность: зарядный кейс и оба наушника
+10	F2H88QX310	4	\N	Корпоративный ноутбук, год выпуска не указан
+11	C39XX8812K	1	2022	\N
+12	SN-IP13-NEW	1	2021	Новое устройство для тестов
+13	SN-T480-NEW	4	2018	\N
+14	\N	6	2020	Планшет без серийного номера
+\.
+
+
+--
+-- Data for Name: device_model; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.device_model (device_model_id, device_type_id, name, manufacturer, released_year) FROM stdin;
+1	1	iPhone 13	Apple	2021
+2	1	Galaxy S22	Samsung	2022
+3	1	Redmi Note 12	Xiaomi	2023
+4	2	ThinkPad T480	Lenovo	2018
+5	2	LTE 286	Compaq	1990
+6	3	iPad Air 4	Apple	2020
+7	4	Watch Series 8	Apple	2022
+8	5	AirPods Pro 2	Apple	2022
+\.
+
+
+--
+-- Data for Name: device_type; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.device_type (device_type_id, name) FROM stdin;
+1	Смартфон
+2	Ноутбук
+3	Планшет
+4	Смарт-часы
+5	Беспроводные наушники
+\.
+
+
+--
+-- Data for Name: employee; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.employee (employee_id, tab_number, last_name, first_name, specialization, phone, hired_on, is_active) FROM stdin;
+1	T-001	Соколова	Ирина	менеджер по приёмке	+79161110001	2019-03-04	t
+2	T-002	Громов	Павел	менеджер по приёмке	+79161110002	2021-08-16	t
+3	T-003	Фёдоров	Артём	инженер по смартфонам	+79161110003	2018-06-01	t
+4	T-011	Лапин	Сергей	инженер по ноутбукам	\N	2015-10-12	f
+5	T-004	Ким	Даниил	инженер-электронщик	+79161110005	2022-02-07	t
+6	T-005	Орлова	Анна	\N	+79161110006	2023-09-01	t
+7	T-006	Белов	Иван	инженер по планшетам	+79161110007	2024-01-10	t
+8	T-007	Чернова	Елена	инженер по смартфонам	+79161110008	2024-05-20	t
+\.
+
+
+--
+-- Data for Name: installed_part; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.installed_part (repair_order_id, part_id, qty, price_at_install, installed_on) FROM stdin;
+3	4	1	2800.00	2026-06-11
+1	1	1	12500.00	2026-07-03
+1	7	1	0.00	2026-07-03
+2	2	1	2200.00	2026-07-16
+2	7	1	0.00	2026-07-16
+4	6	1	4200.00	2026-08-04
+4	7	1	0.00	2026-08-04
+10	4	1	2800.00	2026-08-14
+9	1	1	0.00	2026-09-21
+5	9	1	2750.00	2026-09-22
+12	5	1	900.00	2026-11-18
+16	11	1	4500.00	2026-10-11
+18	1	1	12500.00	2026-11-02
+19	3	1	3100.00	2026-11-06
+\.
+
+
+--
+-- Data for Name: part; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.part (part_id, article, name, price, stock_qty, stock_checked_on, warranty_days) FROM stdin;
+1	DSP-IP13-OLED	Дисплейный модуль iPhone 13 (OLED)	12500.00	2	2026-09-01	90
+2	BAT-GS22	Аккумулятор Galaxy S22	2200.00	0	2026-09-01	60
+3	BAT-IP13	Аккумулятор iPhone 13	3100.00	4	2026-09-01	60
+4	KEY-T480-RU	Клавиатура ThinkPad T480, русская раскладка	2800.00	1	2026-08-15	30
+5	FLEX-ANPP2-L	Шлейф разъёма зарядки AirPods Pro 2 (левый)	900.00	3	\N	0
+6	SCR-IPA4	Стекло экрана iPad Air 4	4200.00	2	2026-09-01	90
+7	GLS-PROT-UNI	Защитное стекло универсальное (в подарок к ремонту)	0.00	15	2026-09-01	0
+8	MB-T480-I7	Системная плата ThinkPad T480 (Core i7)	15900.00	0	\N	30
+9	BAT-APW8	Аккумулятор Apple Watch Series 8	2750.00	0	\N	30
+10	DSP-RN12	Дисплейный модуль Redmi Note 12	3900.00	0	\N	30
+11	TCH-GS22	Тачскрин Samsung Galaxy S22	4500.00	5	\N	30
+12	BIOS-TP480	Микросхема BIOS ThinkPad T480	2000.00	2	\N	30
+\.
+
+
+--
+-- Data for Name: payment; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.payment (payment_id, repair_order_id, employee_id, paid_at, amount, payment_method, purpose) FROM stdin;
+1	3	1	2026-06-11 19:25:00+04	5800.00	наличные	окончательный расчёт
+2	1	1	2026-07-04 18:35:00+04	17500.00	карта	окончательный расчёт
+3	11	2	2026-07-08 16:05:00+04	1500.00	перевод	окончательный расчёт
+4	2	2	2026-07-15 14:00:00+04	2000.00	перевод	предоплата
+5	2	2	2026-07-16 15:05:00+04	2200.00	карта	окончательный расчёт
+6	4	2	2026-08-05 17:50:00+04	9200.00	перевод	окончательный расчёт
+7	10	1	2026-08-14 19:45:00+04	6300.00	наличные	окончательный расчёт
+8	8	2	2026-08-20 19:00:00+04	500.00	карта	окончательный расчёт
+9	5	1	2026-09-19 16:30:00+04	1000.00	карта	предоплата
+10	6	2	2026-11-18 15:31:53.807215+04	2000.00	перевод	предоплата
+11	12	1	2026-11-18 15:31:53.807215+04	4900.00	карта	окончательный расчёт
+12	16	1	2026-10-12 17:10:00+04	4000.00	карта	окончательный расчёт
+13	18	1	2026-11-03 19:10:00+04	17000.00	наличные	окончательный расчёт
+14	19	2	2026-11-06 16:10:00+04	2000.00	перевод	окончательный расчёт
+15	17	2	2026-10-20 10:40:00+04	1000.00	карта	предоплата
+\.
+
+
+--
+-- Data for Name: performed_work; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.performed_work (repair_order_id, work_type_id, performed_on, actual_hours, price_at_work, note) FROM stdin;
+3	1	2026-06-10	0.50	500.00	\N
+3	5	2026-06-11	1.50	2500.00	Клавиатура русской раскладки с подсветкой
+11	1	2026-06-25	1.00	500.00	Ретро-техника: повышенная трудоёмкость диагностики
+11	9	2026-06-27	2.00	1000.00	Восстановлена загрузочная дискета, настроена DOS-среда
+1	1	2026-07-02	0.50	500.00	\N
+1	2	2026-07-03	2.00	4500.00	Установлен оригинальный дисплейный модуль
+2	1	2026-07-15	0.50	500.00	\N
+2	3	2026-07-16	1.00	1500.00	\N
+4	1	2026-08-03	0.50	500.00	\N
+4	2	2026-08-04	2.50	4500.00	Замена стекла выполняется в составе дисплейного модуля
+10	1	2026-08-14	0.50	500.00	\N
+10	4	2026-08-14	3.00	3000.00	Залитие кофе, гарантия на работу не предоставляется
+8	1	2026-08-20	0.50	500.00	Кейс неремонтопригоден, ремонт отменён
+9	6	2026-08-30	0.50	0.00	Гарантийное обслуживание, клиенту не начисляется
+9	2	2026-09-21	\N	0.00	Повторная замена модуля по гарантии, работа не завершена
+5	1	2026-09-19	0.50	500.00	\N
+5	3	2026-09-22	1.00	1500.00	\N
+6	1	2026-09-21	0.50	500.00	\N
+6	8	2026-09-22	\N	3500.00	Работа не завершена, фактическое время не фиксировалось
+12	1	2026-11-18	0.50	500.00	\N
+12	8	2026-11-18	2.50	3500.00	Замена разъёма зарядного кейса
+16	1	2026-10-10	0.50	500.00	\N
+16	10	2026-10-11	1.50	3500.00	Установка нового тачскрина
+17	1	2026-10-21	1.00	500.00	\N
+17	5	2026-10-22	1.50	2500.00	Замена клавиатуры
+18	1	2026-11-01	0.50	500.00	\N
+18	2	2026-11-02	2.00	4500.00	Замена дисплейного модуля
+19	1	2026-11-05	0.50	500.00	\N
+19	3	2026-11-06	1.00	1500.00	Замена аккумулятора
+21	1	2026-11-13	0.50	500.00	\N
+\.
+
+
+--
+-- Data for Name: repair_order; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.repair_order (repair_order_id, client_id, device_id, request_status_id, accepted_employee_id, assigned_employee_id, primary_order_id, received_at, submission_method, claimed_defect, intake_condition, diagnostics_result, planned_ready_on, issued_at, quality_rating) FROM stdin;
+2	2	2	5	2	3	\N	2026-07-15 13:40:00+04	онлайн	Быстро разряжается, хватает на полдня	Следов вскрытия нет	Износ аккумулятора 62 %, требуется замена	2026-07-16	2026-07-16 15:00:00+04	\N
+3	3	5	5	1	4	\N	2026-06-10 10:30:00+04	в пункте	Не работают клавиши, залипает пробел	Потёртости корпуса, зарядное устройство в комплекте	Механический износ клавиатуры	2026-06-12	2026-06-11 19:20:00+04	\N
+4	4	7	5	2	5	\N	2026-08-03 12:00:00+04	курьер	Треснуло стекло, изображение есть	Трещина от угла экрана, сенсор откликается	Требуется замена стекла дисплейного модуля	2026-08-05	2026-08-05 17:45:00+04	\N
+6	6	3	3	2	3	\N	2026-09-21 11:05:00+04	онлайн	Не заряжается, кабель не фиксируется	Сколы на задней крышке	Выгорел разъём питания, требуется восстановление	2026-09-25	\N	\N
+7	7	4	2	1	\N	\N	2026-09-22 14:45:00+04	в пункте	Перегревается и самопроизвольно перезагружается	Корпус без повреждений	\N	2026-09-24	\N	\N
+9	1	1	3	1	3	1	2026-08-30 13:00:00+04	в пункте	После замены экрана не работает датчик приближения (гарантийный случай)	Устройство принято по гарантийному обращению	Брак установленного дисплейного модуля, гарантийная замена	2026-09-02	\N	\N
+10	2	10	5	1	5	\N	2026-08-14 11:05:00+04	в пункте	Ноутбук не включается, вчера залили кофе	Следы жидкости на клавиатуре	Залитие: окислены контакты, клавиатура под замену	2026-08-14	2026-08-14 19:40:00+04	\N
+11	3	6	5	2	4	\N	2026-06-25 12:30:00+04	в пункте	Не читает дискету, артефакты на экране	Ретро-ноутбук, принят как коллекционный экземпляр	Окислены контакты привода, требуется чистка и настройка ПО	2026-07-10	2026-07-08 16:00:00+04	\N
+12	8	9	5	1	6	\N	2026-11-18 09:10:00+04	в пункте	Не заряжается кейс наушников, согласована замена разъёма	Повторное обращение после отменённой заявки	Неисправен разъём питания кейса, восстановим	2026-11-18	2026-11-18 11:55:00+04	\N
+13	4	7	2	2	\N	\N	2026-09-22 19:05:00+04	курьер	Планшет не принимает заряд после замены стекла	Доставлен курьером, исполнитель ещё не назначен	\N	2026-09-26	\N	\N
+14	3	6	1	2	\N	11	2026-11-18 15:31:53.807215+04	онлайн	После ремонта не загружается установленная DOS-среда (гарантийное обращение)	\N	\N	2026-11-20	\N	\N
+16	9	12	5	1	3	\N	2026-10-10 12:00:00+04	в пункте	Не реагирует на касания в нижней части экрана, требуется замена тачскрина	Следов вскрытия нет, комплект полный	Требуется замена тачскрина	2026-10-12	2026-10-12 17:00:00+04	\N
+17	10	13	3	2	7	\N	2026-10-20 10:30:00+04	онлайн	Ноутбук не включается, черный экран, подозрение на проблему с BIOS или матрицей	Потёртости на крышке	Диагностика в процессе	2026-10-25	\N	\N
+18	1	12	5	1	8	\N	2026-11-01 15:00:00+04	в пункте	После падения на асфальт разбилось защитное стекло и не работает сенсор	Разбит экран, корпус цел	Замена дисплейного модуля	2026-11-03	2026-11-03 19:00:00+04	\N
+19	2	2	5	2	3	\N	2026-11-05 11:15:00+04	онлайн	Устройство быстро разряжается и выключается при нагрузке, нужна замена АКБ	Состояние хорошее	Износ аккумулятора	2026-11-06	2026-11-06 16:00:00+04	\N
+20	10	14	1	1	\N	\N	2026-11-10 13:00:00+04	курьер	Планшет не включается после обновления операционной системы, завис на логотипе	Доставлен курьером	\N	2026-11-15	\N	\N
+21	9	13	2	2	7	\N	2026-11-12 17:45:00+04	в пункте	Ноутбук сильно греется и самопроизвольно выключается во время работы	Следы пыли в решетках радиатора	Засорение системы охлаждения	2026-11-14	\N	\N
+1	1	1	5	1	3	\N	2026-07-02 11:15:00+04	в пункте	Не включается, разбит экран, трещины по всей площади стекла	Сколы на стекле, корпус без трещин	Неисправен дисплейный модуль, аккумулятор в норме	2026-07-04	2026-07-04 18:30:00+04	\N
+5	5	8	4	1	6	\N	2026-09-19 16:20:00+04	в пункте	Часы не держат заряд сутки, разряжаются за три часа	Царапины на стекле, ремешок клиента	Износ аккумулятора, требуется замена	2026-09-24	\N	\N
+8	8	9	6	2	5	\N	2026-08-20 18:10:00+04	онлайн	Не заряжается кейс наушников, индикатор зарядки не горит	Кейс с трещиной на петле	Кейс неремонтопригоден, клиент отказался от замены	2026-08-22	\N	\N
+15	1	11	1	2	\N	\N	2026-11-18 15:31:53.807215+04	онлайн	Не работает кнопка питания, включается только от зарядки	\N	\N	2026-11-21	\N	\N
+\.
+
+
+--
+-- Data for Name: request_status; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.request_status (request_status_id, name) FROM stdin;
+1	Принята
+2	На диагностике
+3	В ремонте
+4	Готова к выдаче
+5	Выдана
+6	Отменена
+\.
+
+
+--
+-- Data for Name: work_type; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.work_type (work_type_id, name, norm_hours, price, warranty_days) FROM stdin;
+1	Диагностика	0.50	500.00	0
+2	Замена дисплейного модуля	2.00	4500.00	90
+3	Замена аккумулятора	1.00	1500.00	60
+4	Чистка после залития	3.00	3000.00	0
+5	Замена клавиатуры ноутбука	1.50	2500.00	90
+6	Гарантийное обслуживание	1.00	0.00	0
+7	Замена материнской платы ноутбука	4.00	8000.00	90
+8	Восстановление разъёма питания	2.50	3500.00	90
+9	Обновление ПО и настройка	1.00	1000.00	90
+10	Замена тачскрина	1.50	3500.00	90
+11	Прошивка BIOS	1.00	1500.00	90
+\.
+
+
+--
+-- Name: client_client_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.client_client_id_seq', 11, true);
+
+
+--
+-- Name: device_device_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.device_device_id_seq', 14, true);
+
+
+--
+-- Name: device_model_device_model_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.device_model_device_model_id_seq', 8, true);
+
+
+--
+-- Name: device_type_device_type_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.device_type_device_type_id_seq', 5, true);
+
+
+--
+-- Name: employee_employee_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.employee_employee_id_seq', 8, true);
+
+
+--
+-- Name: part_part_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.part_part_id_seq', 12, true);
+
+
+--
+-- Name: payment_payment_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.payment_payment_id_seq', 15, true);
+
+
+--
+-- Name: repair_order_repair_order_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.repair_order_repair_order_id_seq', 21, true);
+
+
+--
+-- Name: request_status_request_status_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.request_status_request_status_id_seq', 6, true);
+
+
+--
+-- Name: work_type_work_type_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.work_type_work_type_id_seq', 11, true);
+
+
+--
+-- Name: client client_email_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.client
+    ADD CONSTRAINT client_email_key UNIQUE (email);
+
+
+--
+-- Name: client client_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.client
+    ADD CONSTRAINT client_pkey PRIMARY KEY (client_id);
+
+
+--
+-- Name: device_model device_model_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.device_model
+    ADD CONSTRAINT device_model_pkey PRIMARY KEY (device_model_id);
+
+
+--
+-- Name: device device_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.device
+    ADD CONSTRAINT device_pkey PRIMARY KEY (device_id);
+
+
+--
+-- Name: device device_serial_number_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.device
+    ADD CONSTRAINT device_serial_number_key UNIQUE (serial_number);
+
+
+--
+-- Name: device_type device_type_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.device_type
+    ADD CONSTRAINT device_type_name_key UNIQUE (name);
+
+
+--
+-- Name: device_type device_type_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.device_type
+    ADD CONSTRAINT device_type_pkey PRIMARY KEY (device_type_id);
+
+
+--
+-- Name: employee employee_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.employee
+    ADD CONSTRAINT employee_pkey PRIMARY KEY (employee_id);
+
+
+--
+-- Name: employee employee_tab_number_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.employee
+    ADD CONSTRAINT employee_tab_number_key UNIQUE (tab_number);
+
+
+--
+-- Name: installed_part installed_part_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.installed_part
+    ADD CONSTRAINT installed_part_pkey PRIMARY KEY (repair_order_id, part_id);
+
+
+--
+-- Name: part part_article_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.part
+    ADD CONSTRAINT part_article_key UNIQUE (article);
+
+
+--
+-- Name: part part_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.part
+    ADD CONSTRAINT part_pkey PRIMARY KEY (part_id);
+
+
+--
+-- Name: payment payment_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.payment
+    ADD CONSTRAINT payment_pkey PRIMARY KEY (payment_id);
+
+
+--
+-- Name: performed_work performed_work_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.performed_work
+    ADD CONSTRAINT performed_work_pkey PRIMARY KEY (repair_order_id, work_type_id);
+
+
+--
+-- Name: repair_order repair_order_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.repair_order
+    ADD CONSTRAINT repair_order_pkey PRIMARY KEY (repair_order_id);
+
+
+--
+-- Name: request_status request_status_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.request_status
+    ADD CONSTRAINT request_status_name_key UNIQUE (name);
+
+
+--
+-- Name: request_status request_status_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.request_status
+    ADD CONSTRAINT request_status_pkey PRIMARY KEY (request_status_id);
+
+
+--
+-- Name: work_type work_type_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.work_type
+    ADD CONSTRAINT work_type_name_key UNIQUE (name);
+
+
+--
+-- Name: work_type work_type_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.work_type
+    ADD CONSTRAINT work_type_pkey PRIMARY KEY (work_type_id);
+
+
+--
+-- Name: device_device_model_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX device_device_model_id_idx ON public.device USING btree (device_model_id);
+
+
+--
+-- Name: device_model_device_type_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX device_model_device_type_id_idx ON public.device_model USING btree (device_type_id);
+
+
+--
+-- Name: installed_part_part_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX installed_part_part_id_idx ON public.installed_part USING btree (part_id);
+
+
+--
+-- Name: payment_employee_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX payment_employee_id_idx ON public.payment USING btree (employee_id);
+
+
+--
+-- Name: payment_repair_order_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX payment_repair_order_id_idx ON public.payment USING btree (repair_order_id);
+
+
+--
+-- Name: performed_work_work_type_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX performed_work_work_type_id_idx ON public.performed_work USING btree (work_type_id);
+
+
+--
+-- Name: repair_order_accepted_employee_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX repair_order_accepted_employee_id_idx ON public.repair_order USING btree (accepted_employee_id);
+
+
+--
+-- Name: repair_order_assigned_employee_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX repair_order_assigned_employee_id_idx ON public.repair_order USING btree (assigned_employee_id);
+
+
+--
+-- Name: repair_order_client_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX repair_order_client_id_idx ON public.repair_order USING btree (client_id);
+
+
+--
+-- Name: repair_order_device_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX repair_order_device_id_idx ON public.repair_order USING btree (device_id);
+
+
+--
+-- Name: repair_order_primary_order_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX repair_order_primary_order_id_idx ON public.repair_order USING btree (primary_order_id);
+
+
+--
+-- Name: repair_order_request_status_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX repair_order_request_status_id_idx ON public.repair_order USING btree (request_status_id);
+
+
+--
+-- Name: device device_device_model_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.device
+    ADD CONSTRAINT device_device_model_id_fkey FOREIGN KEY (device_model_id) REFERENCES public.device_model(device_model_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: device_model device_model_device_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.device_model
+    ADD CONSTRAINT device_model_device_type_id_fkey FOREIGN KEY (device_type_id) REFERENCES public.device_type(device_type_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: installed_part installed_part_part_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.installed_part
+    ADD CONSTRAINT installed_part_part_id_fkey FOREIGN KEY (part_id) REFERENCES public.part(part_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: installed_part installed_part_repair_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.installed_part
+    ADD CONSTRAINT installed_part_repair_order_id_fkey FOREIGN KEY (repair_order_id) REFERENCES public.repair_order(repair_order_id) ON DELETE CASCADE;
+
+
+--
+-- Name: payment payment_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.payment
+    ADD CONSTRAINT payment_employee_id_fkey FOREIGN KEY (employee_id) REFERENCES public.employee(employee_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: payment payment_repair_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.payment
+    ADD CONSTRAINT payment_repair_order_id_fkey FOREIGN KEY (repair_order_id) REFERENCES public.repair_order(repair_order_id) ON DELETE CASCADE;
+
+
+--
+-- Name: performed_work performed_work_repair_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.performed_work
+    ADD CONSTRAINT performed_work_repair_order_id_fkey FOREIGN KEY (repair_order_id) REFERENCES public.repair_order(repair_order_id) ON DELETE CASCADE;
+
+
+--
+-- Name: performed_work performed_work_work_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.performed_work
+    ADD CONSTRAINT performed_work_work_type_id_fkey FOREIGN KEY (work_type_id) REFERENCES public.work_type(work_type_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: repair_order repair_order_accepted_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.repair_order
+    ADD CONSTRAINT repair_order_accepted_employee_id_fkey FOREIGN KEY (accepted_employee_id) REFERENCES public.employee(employee_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: repair_order repair_order_assigned_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.repair_order
+    ADD CONSTRAINT repair_order_assigned_employee_id_fkey FOREIGN KEY (assigned_employee_id) REFERENCES public.employee(employee_id) ON DELETE SET NULL;
+
+
+--
+-- Name: repair_order repair_order_client_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.repair_order
+    ADD CONSTRAINT repair_order_client_id_fkey FOREIGN KEY (client_id) REFERENCES public.client(client_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: repair_order repair_order_device_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.repair_order
+    ADD CONSTRAINT repair_order_device_id_fkey FOREIGN KEY (device_id) REFERENCES public.device(device_id) ON DELETE RESTRICT;
+
+
+--
+-- Name: repair_order repair_order_primary_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.repair_order
+    ADD CONSTRAINT repair_order_primary_order_id_fkey FOREIGN KEY (primary_order_id) REFERENCES public.repair_order(repair_order_id) ON DELETE SET NULL;
+
+
+--
+-- Name: repair_order repair_order_request_status_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.repair_order
+    ADD CONSTRAINT repair_order_request_status_id_fkey FOREIGN KEY (request_status_id) REFERENCES public.request_status(request_status_id) ON DELETE RESTRICT;
+
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict 3tBtwfaxjVnm21jCFqxYaqWTbhEI3q6iifwdLKXG1rj0f0yz33n857qg5KZc8iW
+

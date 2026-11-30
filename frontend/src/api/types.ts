@@ -1,0 +1,203 @@
+/**
+ * Типы ответов backend (Laravel API, префикс /api).
+ * Описаны ровно те поля, которые отдаёт сервер: суммы — строки,
+ * даты — ISO 8601, отсутствующие значения — null.
+ */
+
+export interface PaginationMeta {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: PaginationMeta;
+}
+
+export interface DictionaryItem {
+  id: number;
+  name: string;
+}
+
+export type SubmissionMethod = 'онлайн' | 'в пункте' | 'курьер';
+
+export interface ClientShort {
+  id: number;
+  full_name: string;
+  phone: string;
+}
+
+export interface DeviceShort {
+  serial_number: string | null;
+  model: string;
+  type: string;
+}
+
+/** Элемент списка заявок (GET /repair-orders). */
+export interface RepairOrderListItem {
+  id: number;
+  number: number;
+  primary_order_id: number | null;
+  client: ClientShort;
+  device: DeviceShort;
+  status: DictionaryItem;
+  submission_method: SubmissionMethod;
+  claimed_defect: string;
+  received_at: string;
+  planned_ready_on: string | null;
+  issued_at: string | null;
+  quality_rating: number | null;
+  accepted_employee: string;
+  assigned_employee: string;
+}
+
+export interface ClientDetails {
+  id: number;
+  last_name: string;
+  first_name: string;
+  middle_name: string | null;
+  full_name: string;
+  email: string;
+  phone: string;
+  city: string;
+  registered_at: string;
+}
+
+export interface DeviceDetails {
+  id: number;
+  serial_number: string | null;
+  model_id: number;
+  model: string;
+  manufacturer: string;
+  type_id: number;
+  type: string;
+  produced_year: number | null;
+  note: string | null;
+}
+
+export interface EmployeeShort {
+  id: number;
+  full_name: string;
+  specialization: string;
+}
+
+export interface PerformedWork {
+  work_type_id: number;
+  name: string;
+  norm_hours: string | null;
+  actual_hours: string | null;
+  price: string;
+  warranty_days: number | null;
+  performed_on: string;
+  note: string | null;
+}
+
+export interface InstalledPart {
+  part_id: number;
+  article: string;
+  name: string;
+  qty: number;
+  price: string;
+  total: string;
+  warranty_days: number | null;
+  installed_on: string;
+}
+
+export interface Payment {
+  payment_id: number;
+  paid_at: string;
+  amount: string;
+  payment_method: string;
+  purpose: string;
+  employee: EmployeeShort | null;
+}
+
+export interface RepairOrderTotals {
+  works_total: string;
+  parts_total: string;
+  paid_total: string;
+}
+
+/** Карточка заявки (GET /repair-orders/{id}). */
+export interface RepairOrderDetail {
+  id: number;
+  number: number;
+  primary_order_id: number | null;
+  status: DictionaryItem;
+  submission_method: SubmissionMethod;
+  claimed_defect: string;
+  intake_condition: string | null;
+  diagnostics_result: string | null;
+  received_at: string;
+  planned_ready_on: string | null;
+  issued_at: string | null;
+  quality_rating: number | null;
+  client: ClientDetails;
+  device: DeviceDetails;
+  accepted_employee: EmployeeShort;
+  assigned_employee: EmployeeShort | null;
+  works: PerformedWork[];
+  parts: InstalledPart[];
+  payments: Payment[];
+  totals: RepairOrderTotals;
+}
+
+/** Элемент списка клиентов (GET /clients). */
+export interface ClientListItem {
+  id: number;
+  last_name: string;
+  first_name: string;
+  middle_name: string | null;
+  full_name: string;
+  email: string;
+  phone: string;
+  city: string;
+  registered_at: string;
+  orders_count: number;
+}
+
+/** Элемент списка устройств (GET /devices). */
+export interface DeviceListItem {
+  id: number;
+  serial_number: string | null;
+  produced_year: number | null;
+  note: string | null;
+  model: {
+    id: number;
+    name: string;
+    manufacturer: string;
+    released_year: number | null;
+  };
+  type: DictionaryItem;
+  orders_count: number;
+}
+
+export interface WorkTypeItem {
+  id: number;
+  name: string;
+  norm_hours: string;
+  price: string;
+  warranty_days: number;
+}
+
+/** Итоги периода для экрана статистики (GET /repair-orders/stats). */
+export interface RepairOrderStatsTotals {
+  orders: number;
+  revenue: string;
+  average: string;
+  min: string;
+  max: string;
+}
+
+/** Разбивка выручки по типу устройства. */
+export interface RepairOrderStatsRow extends RepairOrderStatsTotals {
+  id: number;
+  name: string;
+}
+
+export interface RepairOrderStats {
+  totals: RepairOrderStatsTotals;
+  by_device_type: RepairOrderStatsRow[];
+}

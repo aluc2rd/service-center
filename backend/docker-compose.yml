@@ -1,0 +1,34 @@
+# PostgreSQL для локальной разработки.
+#   docker compose up -d
+#   psql -h 127.0.0.1 -p 5432 -U postgres -d service_center -f sql/roles.sql
+#
+# Пароль суперпользователя задаётся в .env.docker (в репозиторий не попадает).
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: service-center-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-service_center}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env.docker}
+      TZ: Europe/Moscow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    command:
+      - "postgres"
+      - "-c"
+      - "log_min_duration_statement=500"
+      - "-c"
+      - "timezone=Europe/Moscow"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-service_center}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

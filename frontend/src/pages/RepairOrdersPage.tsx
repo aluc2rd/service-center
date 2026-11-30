@@ -1,0 +1,151 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { dictionariesApi } from '../api/dictionariesApi';
+import { repairOrdersApi, type RepairOrderFilters } from '../api/repairOrdersApi';
+import type { DictionaryItem, RepairOrderListItem } from '../api/types';
+import RepairOrdersDesign from '../design/RepairOrdersDesign';
+
+const PAGE_SIZE = 10; // в макете ровно 10 строк
+
+/** Начальное состояние фильтров: первая страница, свежие заявки сверху. */
+const createDefaultFilters = (): RepairOrderFilters => ({
+  search: '',
+  status_id: undefined,
+  device_type_id: undefined,
+  received_from: undefined,
+  received_to: undefined,
+  page: 1,
+  per_page: PAGE_SIZE,
+  sort: 'received_at',
+  order: 'desc',
+});
+
+/**
+ * Любую ошибку запроса превращаем в человекочитаемый текст.
+ * Сетевые сбои axios-перехватчик уже переводит в «Нет связи с сервером»,
+ * здесь остаётся страховка для неожиданных исключений.
+ */
+const resolveErrorMessage = (error: unknown): string => {
+  if (error instanceof Error && error.message.trim() !== '') {
+    return error.message;
+  }
+
+  return 'Нет связи с сервером';
+};
+
+export default function RepairOrdersPage() {
+  const navigate = useNavigate();
+  const [rows, setRows] = useState<RepairOrderListItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filters, setFilters] = useState<RepairOrderFilters>(createDefaultFilters);
+  const [statuses, setStatuses] = useState<DictionaryItem[]>([]);
+  const [deviceTypes, setDeviceTypes] = useState<DictionaryItem[]>([]);
+
+  // Справочники для фильтров — отдельный запрос, список грузим независимо.
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.all([dictionariesApi.getStatuses(), dictionariesApi.getDeviceTypes()])
+      .then(([statusList, deviceTypeList]) => {
+        if (cancelled) {
+          return;
+        }
+
+        setStatuses(statusList);
+        setDeviceTypes(deviceTypeList);
+      })
+      .catch((dictionaryError: unknown) => {
+        if (!cancelled) {
+          console.error('Не удалось загрузить справочники:', dictionaryError);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    setLoading(true);
+    setError(null);
+
+    repairOrdersApi
+      .getList(filters)
+      .then((response) => {
+        if (cancelled) {
+          return;
+        }
+
+        setRows(response.data);
+        setTotal(response.meta.total);
+      })
+      .catch((requestError: unknown) => {
+        if (cancelled) {
+          return;
+        }
+
+        // Данные неполные — показываем пустой список вместо устаревших строк.
+        setRows([]);
+        setTotal(0);
+        setError(resolveErrorMessage(requestError));
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [filters]);
+
+  /** Новые значения фильтров; любое изменение возвращает на первую страницу. */
+  const handleFilterChange = useCallback((patch: Partial<RepairOrderFilters>) => {
+    setFilters((previous) => ({ ...previous, ...patch, page: 1 }));
+  }, []);
+
+  /** Смена поля и направления сортировки; тоже сбрасывает страницу. */
+  const handleSortChange = useCallback((sort: string, order: 'asc' | 'desc') => {
+    setFilters((previous) => ({ ...previous, sort, order, page: 1 }));
+  }, []);
+
+  /** Переход на другую страницу без сброса фильтров и сортировки. */
+  const handlePageChange = useCallback((page: number) => {
+    setFilters((previous) => ({ ...previous, page }));
+  }, []);
+
+  /** Сброс всех фильтров, сортировки и страницы к исходному состоянию. */
+  const handleResetFilters = useCallback(() => {
+    setFilters(createDefaultFilters());
+  }, []);
+
+  const page = filters.page ?? 1;
+  const perPage = filters.per_page ?? PAGE_SIZE;
+  const rangeFrom = rows.length === 0 ? 0 : (page - 1) * perPage + 1;
+  const rangeTo = rows.length === 0 ? 0 : Math.min(rangeFrom + rows.length - 1, total);
+
+  return (
+    <RepairOrdersDesign
+      rows={rows}
+      total={total}
+      rangeFrom={rangeFrom}
+      rangeTo={rangeTo}
+      loading={loading}
+      error={error}
+      currentFilters={filters}
+      statusOptions={statuses}
+      deviceTypeOptions={deviceTypes}
+      onFilterChange={handleFilterChange}
+      onSortChange={handleSortChange}
+      onPageChange={handlePageChange}
+      onResetFilters={handleResetFilters}
+      onEditOrder={(id) => navigate(`/repair-orders/${id}/edit`)}
+      onPayOrder={(id) => navigate(`/repair-orders/${id}/payment`)}
+    />
+  );
+}
