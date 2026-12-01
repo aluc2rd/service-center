@@ -4,6 +4,7 @@ import './styles/indexE8.css';
 import './styles/controls.css';
 import './styles/newRequest.css';
 import './styles/e8Controls.css';
+import SearchableSelect from '../components/SearchableSelect';
 import { formatDate, formatDateOnly } from '../utils/formatters';
 
 const formatDateTime = (value) => formatDate(value).replace(',', '');
@@ -56,6 +57,24 @@ export default function PaymentDesign({
   const total = worksPartsTotal(order);
   const rest = remaining(order);
   const last = lastPayment(order);
+
+  const employeeOptions = (employees as Array<{ id: number; full_name: string; specialization?: string }>).map((employee) => ({
+    value: String(employee.id),
+    label: employee.full_name,
+    meta: employee.specialization,
+    searchText: `${employee.full_name} ${employee.specialization ?? ''}`,
+  }));
+
+  const methodOptions = [
+    { value: 'наличные', label: 'наличные' },
+    { value: 'карта', label: 'карта' },
+    { value: 'перевод', label: 'перевод' },
+  ];
+
+  const purposeOptions = [
+    { value: 'предоплата', label: 'предоплата' },
+    { value: 'окончательный расчёт', label: 'окончательный расчёт' },
+  ];
 
   return (
     <div id="main">
@@ -253,18 +272,14 @@ export default function PaymentDesign({
                   </p>
                 </div>
                 <div className="framer-1lx9i8s e8-field" data-border="true" data-framer-name="Сотрудник, принявший оплату * — значение">
-                  <select
-                    className="new-request-control"
+                  <SearchableSelect
+                    options={employeeOptions}
                     value={employeeId}
-                    onChange={(event) => onEmployeeChange?.(event.target.value)}
-                    disabled={saving}
-                    aria-label="Сотрудник, принявший оплату"
-                  >
-                    <option value="">Выберите сотрудника</option>
-                    {employees.map((employee) => (
-                      <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                    ))}
-                  </select>
+                    onChange={(value) => onEmployeeChange?.(value)}
+                    placeholder="Выберите сотрудника"
+                    searchPlaceholder="Начните вводить ФИО или специализацию"
+                    ariaLabel="Сотрудник, принявший оплату"
+                  />
                 </div>
               </div>
               <div className="framer-1w24pcp" data-framer-name="Сумма, ₽ *">
@@ -298,17 +313,14 @@ export default function PaymentDesign({
                   </p>
                 </div>
                 <div className="framer-1mfm1y7 e8-field" data-border="true" data-framer-name="Способ оплаты * — значение">
-                  <select
-                    className="new-request-control"
+                  <SearchableSelect
+                    options={methodOptions}
                     value={paymentMethod}
-                    onChange={(event) => onPaymentMethodChange?.(event.target.value)}
-                    disabled={saving}
-                    aria-label="Способ оплаты"
-                  >
-                    <option value="наличные">наличные</option>
-                    <option value="карта">карта</option>
-                    <option value="перевод">перевод</option>
-                  </select>
+                    onChange={(value) => onPaymentMethodChange?.(value)}
+                    placeholder="Выберите способ"
+                    searchPlaceholder="Начните вводить способ оплаты"
+                    ariaLabel="Способ оплаты"
+                  />
                 </div>
               </div>
               <div className="framer-a1nnh" data-framer-name="Назначение платежа *">
@@ -318,16 +330,14 @@ export default function PaymentDesign({
                   </p>
                 </div>
                 <div className="framer-1zai1o e8-field" data-border="true" data-framer-name="Назначение платежа * — значение">
-                  <select
-                    className="new-request-control"
+                  <SearchableSelect
+                    options={purposeOptions}
                     value={purpose}
-                    onChange={(event) => onPurposeChange?.(event.target.value)}
-                    disabled={saving}
-                    aria-label="Назначение платежа"
-                  >
-                    <option value="предоплата">предоплата</option>
-                    <option value="окончательный расчёт">окончательный расчёт</option>
-                  </select>
+                    onChange={(value) => onPurposeChange?.(value)}
+                    placeholder="Выберите назначение"
+                    searchPlaceholder="Начните вводить назначение"
+                    ariaLabel="Назначение платежа"
+                  />
                 </div>
               </div>
               <div className="framer-18puq60" data-framer-name="Действия">

@@ -15,6 +15,14 @@
   margin: 0;
 }
 
+.e8-field .new-request-combobox {
+  width: 100%;
+}
+
+.e8-field .new-request-combobox .new-request-control {
+  width: 100%;
+}
+
 .e8-form-error {
   box-sizing: border-box;
   width: 100%;
