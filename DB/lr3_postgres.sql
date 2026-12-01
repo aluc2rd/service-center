@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict wdkcawJ0aGDRB1q3N5H1mrDQ33RwMvs8xnCIO9ntSIgOdKpywdlqxfHLnpRkDli
+\restrict WV5QpohDKf6yBKPf5z22P48YwEYKeJrWaH0wvwDUjj2yCoaue5aXNsH9cSdpxcL
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -1058,6 +1058,93 @@ COPY public.device_model (device_model_id, device_type_id, name, manufacturer, r
 21	5	Galaxy Buds 2	Samsung	2021
 22	5	WF-1000XM4	Sony	2021
 23	5	Tune 230NC	JBL	2022
+24	1	iPhone 15	Apple	2023
+25	1	iPhone 15 Pro	Apple	2023
+26	1	iPhone SE 3	Apple	2022
+27	1	Galaxy S21	Samsung	2021
+28	1	Galaxy S24	Samsung	2024
+29	1	Galaxy A54	Samsung	2023
+30	1	Xiaomi 13	Xiaomi	2023
+31	1	Xiaomi 14	Xiaomi	2024
+32	1	Redmi Note 13	Xiaomi	2024
+33	1	Pixel 8	Google	2023
+34	1	Pixel 8 Pro	Google	2023
+35	1	OnePlus 11	OnePlus	2023
+36	1	OnePlus 12	OnePlus	2024
+37	1	Huawei P60	Huawei	2023
+38	1	Honor Magic 5	Honor	2023
+39	1	Nothing Phone (2)	Nothing	2023
+40	2	ThinkPad X1 Yoga	Lenovo	2022
+41	2	ThinkPad E14	Lenovo	2023
+42	2	IdeaPad 3	Lenovo	2021
+43	2	MacBook Pro 14 M3	Apple	2023
+44	2	MacBook Air M1	Apple	2020
+45	2	Pavilion 15	HP	2022
+46	2	EliteBook 840 G9	HP	2022
+47	2	Inspiron 15 3520	Dell	2022
+48	2	XPS 13 9315	Dell	2022
+49	2	Zenbook 14 OLED	ASUS	2023
+50	2	Vivobook 15	ASUS	2022
+51	2	Aspire 5	Acer	2022
+52	2	Swift 3	Acer	2021
+53	2	Galaxy Book3	Samsung	2023
+54	2	Surface Laptop 5	Microsoft	2022
+55	2	Yoga Slim 7	Lenovo	2022
+56	2	Prestige 14	MSI	2022
+57	3	iPad Pro 11 M2	Apple	2022
+58	3	iPad 10	Apple	2022
+59	3	iPad mini 6	Apple	2021
+60	3	Galaxy Tab S9	Samsung	2023
+61	3	Galaxy Tab A8	Samsung	2021
+62	3	Galaxy Tab S6 Lite	Samsung	2022
+63	3	Tab M10 Plus	Lenovo	2022
+64	3	Yoga Tab 13	Lenovo	2021
+65	3	MatePad Pro 11	Huawei	2022
+66	3	MatePad SE 10.4	Huawei	2022
+67	3	Xiaomi Pad 5	Xiaomi	2021
+68	3	Redmi Pad	Xiaomi	2022
+69	3	Surface Pro 9	Microsoft	2022
+70	3	Surface Go 3	Microsoft	2021
+71	3	Pixel Tablet	Google	2023
+72	3	OnePlus Pad	OnePlus	2023
+73	3	Realme Pad X	Realme	2022
+74	3	Nokia T20	Nokia	2021
+75	4	Apple Watch SE 2	Apple	2022
+76	4	Apple Watch Ultra	Apple	2022
+77	4	Apple Watch Series 9	Apple	2023
+78	4	Galaxy Watch 6	Samsung	2023
+79	4	Galaxy Watch 4	Samsung	2021
+80	4	Galaxy Watch 6 Classic	Samsung	2023
+81	4	Venu 2	Garmin	2021
+82	4	Fenix 7	Garmin	2022
+83	4	Instinct 2	Garmin	2022
+84	4	Watch GT 3	Huawei	2021
+85	4	Watch Fit 2	Huawei	2022
+86	4	GTR 4	Amazfit	2022
+87	4	Bip 3	Amazfit	2022
+88	4	Watch S1	Xiaomi	2021
+89	4	Redmi Watch 3	Xiaomi	2023
+90	4	Versa 4	Fitbit	2022
+91	4	Charge 5	Fitbit	2021
+92	4	Pacer Pro	Polar	2022
+93	5	AirPods 3	Apple	2021
+94	5	AirPods Pro 1	Apple	2019
+95	5	AirPods 2	Apple	2019
+96	5	Galaxy Buds 2 Pro	Samsung	2022
+97	5	Galaxy Buds FE	Samsung	2023
+98	5	Galaxy Buds Live	Samsung	2020
+99	5	WF-1000XM5	Sony	2023
+100	5	LinkBuds S	Sony	2022
+101	5	WF-C700N	Sony	2023
+102	5	FreeBuds 5i	Huawei	2023
+103	5	FreeBuds Pro 2	Huawei	2022
+104	5	Redmi Buds 4 Pro	Xiaomi	2022
+105	5	Xiaomi Buds 3	Xiaomi	2021
+106	5	Tune Flex	JBL	2022
+107	5	Live Pro 2	JBL	2022
+108	5	QuietComfort Earbuds II	Bose	2022
+109	5	Momentum True Wireless 3	Sennheiser	2022
+110	5	Beats Studio Buds	Beats	2021
 \.
 
 
@@ -1273,7 +1360,7 @@ SELECT pg_catalog.setval('public.device_device_id_seq', 14, true);
 -- Name: device_model_device_model_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.device_model_device_model_id_seq', 23, true);
+SELECT pg_catalog.setval('public.device_model_device_model_id_seq', 110, true);
 
 
 --
@@ -1796,5 +1883,5 @@ GRANT SELECT ON TABLE public.work_type TO service_center_app;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict wdkcawJ0aGDRB1q3N5H1mrDQ33RwMvs8xnCIO9ntSIgOdKpywdlqxfHLnpRkDli
+\unrestrict WV5QpohDKf6yBKPf5z22P48YwEYKeJrWaH0wvwDUjj2yCoaue5aXNsH9cSdpxcL
 
