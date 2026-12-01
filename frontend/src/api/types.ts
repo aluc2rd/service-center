@@ -83,6 +83,17 @@ export interface EmployeeShort {
   specialization: string;
 }
 
+export interface EmployeeItem extends EmployeeShort {}
+
+export interface DeviceModelItem {
+  id: number;
+  name: string;
+  manufacturer: string | null;
+  released_year: number | null;
+  type_id: number;
+  type: string;
+}
+
 export interface PerformedWork {
   work_type_id: number;
   name: string;

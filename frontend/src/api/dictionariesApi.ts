@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { DictionaryItem, WorkTypeItem } from './types';
+import type { DictionaryItem, EmployeeItem, WorkTypeItem } from './types';
 
 interface DictionaryResponse {
   data: DictionaryItem[];
@@ -8,6 +8,12 @@ interface DictionaryResponse {
 interface WorkTypesResponse {
   data: WorkTypeItem[];
 }
+
+const getList = async <T>(url: string): Promise<T[]> => {
+  const { data } = await apiClient.get<{ data: T[] }>(url);
+
+  return data.data;
+};
 
 export const dictionariesApi = {
   getStatuses: async (): Promise<DictionaryItem[]> => {
@@ -27,4 +33,6 @@ export const dictionariesApi = {
 
     return data.data;
   },
+
+  getEmployees: async (): Promise<EmployeeItem[]> => getList<EmployeeItem>('/employees'),
 };

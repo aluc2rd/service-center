@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { DeviceListItem, PaginatedResponse } from './types';
+import type { DeviceListItem, DeviceModelItem, PaginatedResponse } from './types';
 
 export interface DeviceFilters {
   search?: string;
@@ -9,6 +9,13 @@ export interface DeviceFilters {
   order?: 'asc' | 'desc';
   page?: number;
   per_page?: number;
+}
+
+export interface CreateDevicePayload {
+  serial_number?: string | null;
+  device_model_id: number;
+  produced_year?: number | null;
+  note?: string | null;
 }
 
 const clean = (filters: DeviceFilters): DeviceFilters => {
@@ -33,5 +40,19 @@ export const devicesApi = {
     );
 
     return data;
+  },
+
+  getModels: async (deviceTypeId?: number): Promise<DeviceModelItem[]> => {
+    const { data } = await apiClient.get<{ data: DeviceModelItem[] }>('/device-models', {
+      params: deviceTypeId ? { device_type_id: deviceTypeId } : {},
+    });
+
+    return data.data;
+  },
+
+  create: async (payload: CreateDevicePayload): Promise<{ id: number }> => {
+    const { data } = await apiClient.post<{ data: { id: number } }>('/devices', payload);
+
+    return data.data;
   },
 };

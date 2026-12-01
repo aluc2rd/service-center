@@ -14,6 +14,24 @@ class ClientController extends Controller
     {
     }
 
+    /** POST /api/clients — C2/A1: регистрация нового клиента. */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email:rfc', 'max:255', 'unique:client,email'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'first_name' => ['required', 'string', 'max:100'],
+            'middle_name' => ['nullable', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'regex:/^\+7[0-9]{10}$/'],
+            'city' => ['required', 'string', 'max:100'],
+        ], [
+            'email.unique' => 'Клиент с таким email уже зарегистрирован.',
+            'phone.regex' => 'Телефон должен быть в формате +7 и 10 цифр.',
+        ]);
+
+        return response()->json(['data' => $this->clients->create($data)], 201);
+    }
+
     /** GET /api/clients */
     public function index(Request $request): JsonResponse
     {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { dictionariesApi } from '../api/dictionariesApi';
 import { repairOrdersApi, type RepairOrderFilters } from '../api/repairOrdersApi';
 import type { DictionaryItem, RepairOrderListItem } from '../api/types';
@@ -35,6 +35,8 @@ const resolveErrorMessage = (error: unknown): string => {
 
 export default function RepairOrdersPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const createdId = (location.state as { createdId?: number } | null)?.createdId ?? null;
   const [rows, setRows] = useState<RepairOrderListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -42,6 +44,28 @@ export default function RepairOrdersPage() {
   const [filters, setFilters] = useState<RepairOrderFilters>(createDefaultFilters);
   const [statuses, setStatuses] = useState<DictionaryItem[]>([]);
   const [deviceTypes, setDeviceTypes] = useState<DictionaryItem[]>([]);
+  const [highlightedId, setHighlightedId] = useState<number | null>(createdId);
+
+  // После C2 подсвечиваем созданную строку и прокручиваем список к ней.
+  useEffect(() => {
+    if (createdId === null) {
+      return;
+    }
+
+    setHighlightedId(createdId);
+    const timer = window.setTimeout(() => setHighlightedId(null), 6000);
+
+    return () => window.clearTimeout(timer);
+  }, [createdId]);
+
+  useEffect(() => {
+    if (highlightedId === null) {
+      return;
+    }
+
+    const element = document.querySelector(`[data-order-id="${highlightedId}"]`);
+    element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [highlightedId, rows]);
 
   // Справочники для фильтров — отдельный запрос, список грузим независимо.
   useEffect(() => {
@@ -145,6 +169,8 @@ export default function RepairOrdersPage() {
       onPageChange={handlePageChange}
       onResetFilters={handleResetFilters}
       onOpenStatistics={() => navigate('/statistics')}
+      onCreateOrder={() => navigate('/repair-orders/new')}
+      highlightedOrderId={highlightedId}
       onEditOrder={(id) => navigate(`/repair-orders/${id}/edit`)}
       onPayOrder={(id) => navigate(`/repair-orders/${id}/payment`)}
     />

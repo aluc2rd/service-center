@@ -23,9 +23,16 @@ Route::get('/repair-orders', [RepairOrderController::class, 'index']);
 Route::get('/repair-orders/stats', [RepairOrderController::class, 'stats']);
 Route::get('/repair-orders/{id}', [RepairOrderController::class, 'show'])->whereNumber('id');
 
-// Справочники для фильтров
+// Справочники для фильтров и формы новой заявки
 Route::get('/clients', [ClientController::class, 'index']);
+Route::post('/clients', [ClientController::class, 'store']);
 Route::get('/devices', [DeviceController::class, 'index']);
+Route::post('/devices', [DeviceController::class, 'store']);
 Route::get('/device-types', [DeviceController::class, 'types']);
+Route::get('/device-models', [DeviceController::class, 'models']);
+Route::get('/employees', [\App\Http\Controllers\EmployeeController::class, 'index']);
 Route::get('/request-statuses', [RequestStatusController::class, 'index']);
 Route::get('/work-types', [WorkTypeController::class, 'index']);
+
+// C2: добавление заявки
+Route::post('/repair-orders', [RepairOrderController::class, 'store']);

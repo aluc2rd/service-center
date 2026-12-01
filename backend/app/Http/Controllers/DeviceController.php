@@ -14,6 +14,34 @@ class DeviceController extends Controller
     {
     }
 
+    /** POST /api/devices — C2/A2: регистрация нового устройства. */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'serial_number' => ['nullable', 'string', 'max:100', 'unique:device,serial_number'],
+            'device_model_id' => ['required', 'integer', 'exists:device_model,device_model_id'],
+            'produced_year' => ['nullable', 'integer', 'min:1990', 'max:2100'],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'serial_number.unique' => 'Устройство с таким серийным номером уже зарегистрировано.',
+            'produced_year.min' => 'Год выпуска не может быть раньше 1990.',
+        ]);
+
+        return response()->json(['data' => $this->devices->create($data)], 201);
+    }
+
+    /** GET /api/device-models?device_type_id=... — модели для каскадного списка. */
+    public function models(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'device_type_id' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        return response()->json([
+            'data' => $this->devices->models(isset($data['device_type_id']) ? (int) $data['device_type_id'] : null),
+        ]);
+    }
+
     /** GET /api/devices */
     public function index(Request $request): JsonResponse
     {

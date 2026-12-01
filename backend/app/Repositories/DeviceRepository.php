@@ -21,6 +21,61 @@ class DeviceRepository extends BaseRepository
      * @param  array<string, mixed>  $filters
      * @return array{data: array<int, array<string, mixed>>, meta: array<string, int>}
      */
+    /**
+     * C2/A2: INSERT без суррогатного ключа, RETURNING возвращает device_id.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function create(array $data): array
+    {
+        $row = DB::selectOne(
+            'INSERT INTO device (serial_number, device_model_id, produced_year, note)
+             VALUES (?, ?, ?, ?)
+             RETURNING device_id, serial_number, device_model_id, produced_year, note',
+            [
+                $data['serial_number'] ?? null,
+                $data['device_model_id'],
+                $data['produced_year'] ?? null,
+                $data['note'] ?? null,
+            ]
+        );
+
+        return [
+            'id' => (int) $row->device_id,
+            'serial_number' => $row->serial_number,
+            'model_id' => (int) $row->device_model_id,
+            'produced_year' => $this->integer($row->produced_year),
+            'note' => $row->note,
+        ];
+    }
+
+    /** Модели устройств для каскадного списка «Тип → Модель». */
+    public function models(?int $deviceTypeId): array
+    {
+        $where = $deviceTypeId !== null ? 'WHERE dm.device_type_id = ?' : '';
+        $bindings = $deviceTypeId !== null ? [$deviceTypeId] : [];
+
+        $rows = DB::select(
+            "SELECT dm.device_model_id, dm.name, dm.manufacturer, dm.released_year,
+                    dm.device_type_id, dt.name AS type_name
+             FROM device_model dm
+             JOIN device_type dt ON dt.device_type_id = dm.device_type_id
+             {$where}
+             ORDER BY dt.name, dm.name",
+            $bindings
+        );
+
+        return array_map(fn ($row) => [
+            'id' => (int) $row->device_model_id,
+            'name' => $row->name,
+            'manufacturer' => $row->manufacturer,
+            'released_year' => $this->integer($row->released_year),
+            'type_id' => (int) $row->device_type_id,
+            'type' => $row->type_name,
+        ], $rows);
+    }
+
     public function paginate(
         array $filters,
         ?string $sort,

@@ -32,6 +32,10 @@ interface Props {
   onResetFilters?: () => void;
   /** Переход на экран статистики из верхней панели. */
   onOpenStatistics?: () => void;
+  /** Переход на форму C2 «Новая заявка». */
+  onCreateOrder?: () => void;
+  /** Заявка, которую нужно подсветить после создания. */
+  highlightedOrderId?: number | null;
   /** Карандаш в строке: открыть редактирование заявки. */
   onEditOrder?: (id: number) => void;
   /** Рубль в строке: открыть окно оплаты по заявке. */
@@ -95,10 +99,12 @@ const activateOnKey = (event: KeyboardEvent<HTMLElement>, action: () => void) =>
 
 function RepairOrderRow({
   row,
+  highlighted,
   onEdit,
   onPay,
 }: {
   row: RepairOrderListItem | null;
+  highlighted?: boolean;
   onEdit?: (id: number) => void;
   onPay?: (id: number) => void;
 }) {
@@ -107,8 +113,9 @@ function RepairOrderRow({
 
   return (
     <div
-      className="framer-1woqp7b"
+      className={`framer-1woqp7b${highlighted ? ' repair-row--new' : ''}`}
       data-border="true"
+      data-order-id={row?.id ?? undefined}
       data-framer-name={row ? `Заявка № ${row.number}` : 'Заявка'}
       style={{ visibility: row ? 'visible' : 'hidden' } as CSSProperties}
     >
@@ -337,6 +344,8 @@ export default function RepairOrdersDesign({
   onPageChange,
   onResetFilters,
   onOpenStatistics,
+  onCreateOrder,
+  highlightedOrderId,
   onEditOrder,
   onPayOrder,
 }: Props) {
@@ -420,7 +429,15 @@ export default function RepairOrdersDesign({
             <div className="framer-1mkw48s" data-framer-name="Заявки на ремонт" data-framer-component-type="RichTextContainer" style={{transform: "none"} as CSSProperties}>
               <h1 className="framer-text framer-styles-preset-5jx31b" data-styles-preset="ocTwkoZFu" dir="auto">Заявки на ремонт</h1>
             </div>
-            <div className="framer-1byjm1e" data-framer-name="Новая заявка">
+            <div
+              className="framer-1byjm1e repair-clickable"
+              data-framer-name="Новая заявка"
+              role="button"
+              tabIndex={0}
+              aria-label="Создать новую заявку"
+              onClick={onCreateOrder}
+              onKeyDown={(event) => activateOnKey(event, () => onCreateOrder?.())}
+            >
               <img className="framer-K11hZ framer-4f3sme" data-framer-name="Plus" src="images/plus-white.svg" width="24" height="24" alt="Plus" />
               <div className="framer-19vthh2" data-framer-name="Новая заявка" data-framer-component-type="RichTextContainer" style={{transform: "none"} as CSSProperties}>
                 <p className="framer-text framer-styles-preset-2ycckl" data-styles-preset="dF6yQQ7iG" dir="auto" style={{"--framer-text-color": "#FFFFFF"} as CSSProperties}>
@@ -631,6 +648,7 @@ export default function RepairOrdersDesign({
                 <RepairOrderRow
                   key={row?.id ?? `empty-${index}`}
                   row={row}
+                  highlighted={Boolean(row && row.id === highlightedOrderId)}
                   onEdit={onEditOrder}
                   onPay={onPayOrder}
                 />

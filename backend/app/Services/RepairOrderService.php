@@ -59,6 +59,12 @@ class RepairOrderService
         );
     }
 
+    /** C2: создание заявки; ключ возвращается через RETURNING. */
+    public function create(array $data): array
+    {
+        return $this->orders->create($data);
+    }
+
     /** @return array<string, mixed>|null */
     public function find(int $repairOrderId): ?array
     {

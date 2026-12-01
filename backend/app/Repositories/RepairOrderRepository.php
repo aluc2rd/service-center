@@ -140,6 +140,43 @@ class RepairOrderRepository extends BaseRepository
     }
 
     /** Карточка заявки: основная строка + работы, запчасти, платежи, итоги. */
+    /**
+     * C2: INSERT с явным перечнем столбцов. Суррогатный repair_order_id
+     * не передаётся; RETURNING возвращает его вместе с DEFAULT received_at.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function create(array $data): array
+    {
+        $row = DB::selectOne(
+            'INSERT INTO repair_order
+                (client_id, device_id, request_status_id, accepted_employee_id,
+                 assigned_employee_id, primary_order_id, submission_method,
+                 claimed_defect, intake_condition, planned_ready_on)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             RETURNING repair_order_id, received_at',
+            [
+                $data['client_id'],
+                $data['device_id'],
+                $data['request_status_id'],
+                $data['accepted_employee_id'],
+                $data['assigned_employee_id'] ?? null,
+                $data['primary_order_id'] ?? null,
+                $data['submission_method'],
+                $data['claimed_defect'],
+                $data['intake_condition'] ?? null,
+                $data['planned_ready_on'] ?? null,
+            ]
+        );
+
+        return [
+            'id' => (int) $row->repair_order_id,
+            'number' => (int) $row->repair_order_id,
+            'received_at' => $this->dateTime($row->received_at),
+        ];
+    }
+
     public function find(int $repairOrderId): ?array
     {
         $from = $this->from();

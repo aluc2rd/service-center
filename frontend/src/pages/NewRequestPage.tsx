@@ -1,0 +1,582 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ApiError } from '../api/client';
+import { clientsApi, type CreateClientPayload } from '../api/clientsApi';
+import { dictionariesApi } from '../api/dictionariesApi';
+import { devicesApi } from '../api/devicesApi';
+import { repairOrdersApi, type CreateRepairOrderPayload } from '../api/repairOrdersApi';
+import type {
+  ClientListItem,
+  DeviceListItem,
+  DeviceModelItem,
+  DictionaryItem,
+  EmployeeItem,
+} from '../api/types';
+import NewRequestDesign, {
+  type NewRequestErrors,
+  type NewRequestValues,
+} from '../design/NewRequestDesign';
+
+const initialValues: NewRequestValues = {
+  clientId: '',
+  deviceId: '',
+  statusId: '',
+  acceptedEmployeeId: '',
+  assignedEmployeeId: '',
+  submissionMethod: '',
+  claimedDefect: '',
+  intakeCondition: '',
+  plannedReadyOn: '',
+};
+
+interface ClientDraft {
+  email: string;
+  last_name: string;
+  first_name: string;
+  middle_name: string;
+  phone: string;
+  city: string;
+}
+
+interface DeviceDraft {
+  typeId: string;
+  modelId: string;
+  serialNumber: string;
+  producedYear: string;
+  note: string;
+}
+
+type DraftErrors = Record<string, string>;
+
+const emptyClientDraft: ClientDraft = {
+  email: '',
+  last_name: '',
+  first_name: '',
+  middle_name: '',
+  phone: '',
+  city: '',
+};
+
+const emptyDeviceDraft: DeviceDraft = {
+  typeId: '',
+  modelId: '',
+  serialNumber: '',
+  producedYear: '',
+  note: '',
+};
+
+const formatNow = () => {
+  const now = new Date();
+  return `${now.toLocaleDateString('ru-RU')} ${now.toLocaleTimeString('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })}`;
+};
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** Приводит ввод маски +7 (___) ___-__-__ к формату CHECK +7XXXXXXXXXX. */
+const normalizePhone = (raw: string): string => {
+  const digits = raw.replace(/\D/g, '');
+
+  if (digits.length === 11 && (digits.startsWith('7') || digits.startsWith('8'))) {
+    return `+7${digits.slice(1)}`;
+  }
+
+  if (digits.length === 10) {
+    return `+7${digits}`;
+  }
+
+  return raw.trim();
+};
+
+const required = (label: string) => (
+  <>
+    {label}
+    <span className="new-request-required" aria-hidden="true"> *</span>
+  </>
+);
+
+const errorText = (errors: DraftErrors, key: string) =>
+  errors[key] ? <span className="new-request-error">{errors[key]}</span> : null;
+
+export default function NewRequestPage() {
+  const navigate = useNavigate();
+  const [values, setValues] = useState<NewRequestValues>(initialValues);
+  const [errors, setErrors] = useState<NewRequestErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [receivedAt] = useState(formatNow);
+
+  const [clients, setClients] = useState<ClientListItem[]>([]);
+  const [devices, setDevices] = useState<DeviceListItem[]>([]);
+  const [statuses, setStatuses] = useState<DictionaryItem[]>([]);
+  const [employees, setEmployees] = useState<EmployeeItem[]>([]);
+  const [deviceTypes, setDeviceTypes] = useState<DictionaryItem[]>([]);
+
+  const [clientOpen, setClientOpen] = useState(false);
+  const [clientDraft, setClientDraft] = useState<ClientDraft>(emptyClientDraft);
+  const [clientErrors, setClientErrors] = useState<DraftErrors>({});
+  const [clientError, setClientError] = useState<string | null>(null);
+  const [clientSaving, setClientSaving] = useState(false);
+
+  const [deviceOpen, setDeviceOpen] = useState(false);
+  const [deviceDraft, setDeviceDraft] = useState<DeviceDraft>(emptyDeviceDraft);
+  const [deviceErrors, setDeviceErrors] = useState<DraftErrors>({});
+  const [deviceError, setDeviceError] = useState<string | null>(null);
+  const [deviceSaving, setDeviceSaving] = useState(false);
+  const [deviceModels, setDeviceModels] = useState<DeviceModelItem[]>([]);
+
+  const selectedModel = useMemo(
+    () => deviceModels.find((model) => String(model.id) === deviceDraft.modelId),
+    [deviceModels, deviceDraft.modelId],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.all([
+      clientsApi.getList({ per_page: 100 }),
+      devicesApi.getList({ per_page: 100 }),
+      dictionariesApi.getStatuses(),
+      dictionariesApi.getEmployees(),
+      dictionariesApi.getDeviceTypes(),
+    ])
+      .then(([clientPage, devicePage, statusList, employeeList, typeList]) => {
+        if (cancelled) {
+          return;
+        }
+
+        setClients(clientPage.data);
+        setDevices(devicePage.data);
+        setStatuses(statusList);
+        setEmployees(employeeList);
+        setDeviceTypes(typeList);
+
+        const accepted = statusList.find((status) => status.name === 'Принята');
+        setValues((previous) => ({
+          ...previous,
+          statusId: accepted ? String(accepted.id) : previous.statusId,
+          acceptedEmployeeId: employeeList[0] ? String(employeeList[0].id) : previous.acceptedEmployeeId,
+        }));
+      })
+      .catch((loadError: unknown) => {
+        if (!cancelled) {
+          setSubmitError(loadError instanceof Error ? loadError.message : 'Не удалось загрузить справочники');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!deviceOpen || !deviceDraft.typeId) {
+      setDeviceModels([]);
+      return;
+    }
+
+    let cancelled = false;
+    devicesApi
+      .getModels(Number(deviceDraft.typeId))
+      .then((models) => {
+        if (!cancelled) {
+          setDeviceModels(models);
+          setDeviceDraft((previous) => ({
+            ...previous,
+            modelId: models.some((model) => String(model.id) === previous.modelId) ? previous.modelId : '',
+          }));
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (!cancelled) {
+          setDeviceError(loadError instanceof Error ? loadError.message : 'Не удалось загрузить модели');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [deviceOpen, deviceDraft.typeId]);
+
+  const updateValues = (patch: Partial<NewRequestValues>) => {
+    setValues((previous) => ({ ...previous, ...patch }));
+    setErrors((previous) => {
+      const next = { ...previous };
+      Object.keys(patch).forEach((key) => delete next[key as keyof NewRequestValues]);
+      return next;
+    });
+    setSubmitError(null);
+  };
+
+  const validateOrder = (): NewRequestErrors => {
+    const next: NewRequestErrors = {};
+
+    if (!values.clientId) next.clientId = 'Выберите клиента.';
+    if (!values.deviceId) next.deviceId = 'Выберите устройство.';
+    if (!values.statusId) next.statusId = 'Выберите статус заявки.';
+    if (!values.acceptedEmployeeId) next.acceptedEmployeeId = 'Выберите принявшего сотрудника.';
+    if (!values.submissionMethod) next.submissionMethod = 'Выберите способ подачи заявки.';
+
+    const defect = values.claimedDefect.trim();
+    if (!defect) {
+      next.claimedDefect = 'Заполните описание неисправности.';
+    } else if (defect.length < 30) {
+      next.claimedDefect = 'Описание неисправности должно содержать не менее 30 символов.';
+    }
+
+    if (values.plannedReadyOn && values.plannedReadyOn < today()) {
+      next.plannedReadyOn = 'Плановая дата выдачи не может быть раньше даты приёмки.';
+    }
+
+    return next;
+  };
+
+  const submit = async () => {
+    const nextErrors = validateOrder();
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0 || submitting) {
+      return;
+    }
+
+    const payload: CreateRepairOrderPayload = {
+      client_id: Number(values.clientId),
+      device_id: Number(values.deviceId),
+      request_status_id: Number(values.statusId),
+      accepted_employee_id: Number(values.acceptedEmployeeId),
+      assigned_employee_id: values.assignedEmployeeId ? Number(values.assignedEmployeeId) : null,
+      primary_order_id: null,
+      submission_method: values.submissionMethod,
+      claimed_defect: values.claimedDefect.trim(),
+      intake_condition: values.intakeCondition.trim() || null,
+      planned_ready_on: values.plannedReadyOn || null,
+    };
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const created = await repairOrdersApi.create(payload);
+      navigate('/', { replace: true, state: { createdId: created.id } });
+    } catch (requestError: unknown) {
+      setSubmitError(requestError instanceof ApiError ? requestError.message : 'Не удалось сохранить заявку');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const openClientModal = () => {
+    setClientDraft(emptyClientDraft);
+    setClientErrors({});
+    setClientError(null);
+    setClientOpen(true);
+  };
+
+  const validateClient = (): DraftErrors => {
+    const next: DraftErrors = {};
+    const email = clientDraft.email.trim();
+    const phone = normalizePhone(clientDraft.phone);
+
+    if (!email) next.email = 'Заполните email.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Введите корректный email.';
+
+    if (!clientDraft.last_name.trim()) next.last_name = 'Заполните фамилию.';
+    if (!clientDraft.first_name.trim()) next.first_name = 'Заполните имя.';
+    if (!phone) next.phone = 'Заполните телефон.';
+    else if (!/^\+7[0-9]{10}$/.test(phone)) next.phone = 'Телефон должен быть в формате +7 и 10 цифр.';
+    if (!clientDraft.city.trim()) next.city = 'Заполните город.';
+
+    return next;
+  };
+
+  const saveClient = async () => {
+    const nextErrors = validateClient();
+    setClientErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0 || clientSaving) {
+      return;
+    }
+
+    const payload: CreateClientPayload = {
+      email: clientDraft.email.trim(),
+      last_name: clientDraft.last_name.trim(),
+      first_name: clientDraft.first_name.trim(),
+      middle_name: clientDraft.middle_name.trim() || null,
+      phone: normalizePhone(clientDraft.phone),
+      city: clientDraft.city.trim(),
+    };
+
+    setClientSaving(true);
+    setClientError(null);
+
+    try {
+      const created = await clientsApi.create(payload);
+      setClients((previous) => [...previous, created]);
+      updateValues({ clientId: String(created.id) });
+      setClientOpen(false);
+    } catch (requestError: unknown) {
+      setClientError(requestError instanceof ApiError ? requestError.message : 'Не удалось сохранить клиента');
+    } finally {
+      setClientSaving(false);
+    }
+  };
+
+  const openDeviceModal = () => {
+    setDeviceDraft(emptyDeviceDraft);
+    setDeviceErrors({});
+    setDeviceError(null);
+    setDeviceModels([]);
+    setDeviceOpen(true);
+  };
+
+  const validateDevice = (): DraftErrors => {
+    const next: DraftErrors = {};
+
+    if (!deviceDraft.typeId) next.typeId = 'Выберите тип устройства.';
+    if (!deviceDraft.modelId) next.modelId = 'Выберите модель.';
+
+    if (deviceDraft.producedYear) {
+      const year = Number(deviceDraft.producedYear);
+      if (!Number.isInteger(year) || year < 1990) {
+        next.producedYear = 'Год выпуска не может быть раньше 1990.';
+      }
+    }
+
+    return next;
+  };
+
+  const saveDevice = async () => {
+    const nextErrors = validateDevice();
+    setDeviceErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0 || deviceSaving) {
+      return;
+    }
+
+    setDeviceSaving(true);
+    setDeviceError(null);
+
+    try {
+      const created = await devicesApi.create({
+        serial_number: deviceDraft.serialNumber.trim() || null,
+        device_model_id: Number(deviceDraft.modelId),
+        produced_year: deviceDraft.producedYear ? Number(deviceDraft.producedYear) : null,
+        note: deviceDraft.note.trim() || null,
+      });
+
+      const refreshed = await devicesApi.getList({ per_page: 100 });
+      setDevices(refreshed.data);
+      updateValues({ deviceId: String(created.id) });
+      setDeviceOpen(false);
+    } catch (requestError: unknown) {
+      setDeviceError(requestError instanceof ApiError ? requestError.message : 'Не удалось сохранить устройство');
+    } finally {
+      setDeviceSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <NewRequestDesign
+        values={values}
+        errors={errors}
+        submitError={submitError}
+        submitting={submitting}
+        receivedAt={receivedAt}
+        clients={clients}
+        devices={devices}
+        statuses={statuses}
+        employees={employees}
+        onChange={updateValues}
+        onSubmit={submit}
+        onCancel={() => navigate('/')}
+        onOpenStatistics={() => navigate('/statistics')}
+        onOpenClientModal={openClientModal}
+        onOpenDeviceModal={openDeviceModal}
+      />
+
+      {clientOpen ? (
+        <div className="new-request-modal" role="dialog" aria-modal="true" aria-labelledby="client-modal-title">
+          <div className="new-request-modal-card">
+            <h2 id="client-modal-title">Зарегистрировать нового клиента</h2>
+            {clientError ? <div className="new-request-banner" role="alert">{clientError}</div> : null}
+
+            <div className="new-request-modal-grid">
+              <label className={`new-request-field new-request-field--wide${clientErrors.email ? ' new-request-field--error' : ''}`}>
+                <span className="new-request-label">{required('Электронная почта')}</span>
+                <input
+                  className="new-request-control"
+                  value={clientDraft.email}
+                  onChange={(event) => setClientDraft((p) => ({ ...p, email: event.target.value }))}
+                  placeholder="a.petrov@mail.ru"
+                />
+                {errorText(clientErrors, 'email')}
+              </label>
+
+              <label className={`new-request-field${clientErrors.last_name ? ' new-request-field--error' : ''}`}>
+                <span className="new-request-label">{required('Фамилия')}</span>
+                <input
+                  className="new-request-control"
+                  value={clientDraft.last_name}
+                  onChange={(event) => setClientDraft((p) => ({ ...p, last_name: event.target.value }))}
+                />
+                {errorText(clientErrors, 'last_name')}
+              </label>
+
+              <label className={`new-request-field${clientErrors.first_name ? ' new-request-field--error' : ''}`}>
+                <span className="new-request-label">{required('Имя')}</span>
+                <input
+                  className="new-request-control"
+                  value={clientDraft.first_name}
+                  onChange={(event) => setClientDraft((p) => ({ ...p, first_name: event.target.value }))}
+                />
+                {errorText(clientErrors, 'first_name')}
+              </label>
+
+              <label className="new-request-field">
+                <span className="new-request-label">Отчество</span>
+                <input
+                  className="new-request-control"
+                  value={clientDraft.middle_name}
+                  onChange={(event) => setClientDraft((p) => ({ ...p, middle_name: event.target.value }))}
+                />
+              </label>
+
+              <label className={`new-request-field${clientErrors.phone ? ' new-request-field--error' : ''}`}>
+                <span className="new-request-label">{required('Телефон')}</span>
+                <input
+                  className="new-request-control"
+                  value={clientDraft.phone}
+                  onChange={(event) => setClientDraft((p) => ({ ...p, phone: event.target.value }))}
+                  placeholder="+7 (___) ___-__-__"
+                />
+                {errorText(clientErrors, 'phone')}
+              </label>
+
+              <label className={`new-request-field${clientErrors.city ? ' new-request-field--error' : ''}`}>
+                <span className="new-request-label">{required('Город')}</span>
+                <input
+                  className="new-request-control"
+                  value={clientDraft.city}
+                  onChange={(event) => setClientDraft((p) => ({ ...p, city: event.target.value }))}
+                />
+                {errorText(clientErrors, 'city')}
+              </label>
+
+              <label className="new-request-field new-request-field--wide">
+                <span className="new-request-label">Дата регистрации</span>
+                <input className="new-request-control" value="Автоматически при сохранении" readOnly aria-readonly="true" />
+              </label>
+            </div>
+
+            <div className="new-request-modal-actions">
+              <button type="button" className="new-request-secondary" onClick={() => setClientOpen(false)} disabled={clientSaving}>
+                Отмена
+              </button>
+              <button type="button" className="new-request-primary" onClick={saveClient} disabled={clientSaving}>
+                {clientSaving ? 'Сохранение…' : 'Сохранить'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {deviceOpen ? (
+        <div className="new-request-modal" role="dialog" aria-modal="true" aria-labelledby="device-modal-title">
+          <div className="new-request-modal-card">
+            <h2 id="device-modal-title">Добавить устройство</h2>
+            {deviceError ? <div className="new-request-banner" role="alert">{deviceError}</div> : null}
+
+            <div className="new-request-modal-grid">
+              <label className={`new-request-field${deviceErrors.typeId ? ' new-request-field--error' : ''}`}>
+                <span className="new-request-label">{required('Тип устройства')}</span>
+                <select
+                  className="new-request-control"
+                  value={deviceDraft.typeId}
+                  onChange={(event) => {
+                    setDeviceDraft((p) => ({ ...p, typeId: event.target.value, modelId: '' }));
+                    setDeviceErrors((p) => ({ ...p, typeId: '', modelId: '' }));
+                  }}
+                >
+                  <option value="">Выберите тип</option>
+                  {deviceTypes.map((type) => (
+                    <option key={type.id} value={type.id}>{type.name}</option>
+                  ))}
+                </select>
+                {errorText(deviceErrors, 'typeId')}
+              </label>
+
+              <label className={`new-request-field${deviceErrors.modelId ? ' new-request-field--error' : ''}`}>
+                <span className="new-request-label">{required('Модель')}</span>
+                <select
+                  className="new-request-control"
+                  value={deviceDraft.modelId}
+                  onChange={(event) => setDeviceDraft((p) => ({ ...p, modelId: event.target.value }))}
+                  disabled={!deviceDraft.typeId}
+                >
+                  <option value="">{deviceDraft.typeId ? 'Выберите модель' : 'Сначала выберите тип'}</option>
+                  {deviceModels.map((model) => (
+                    <option key={model.id} value={model.id}>
+                      {model.name} ({model.manufacturer ?? '—'}{model.released_year ? `, ${model.released_year}` : ''})
+                    </option>
+                  ))}
+                </select>
+                {errorText(deviceErrors, 'modelId')}
+              </label>
+
+              <label className="new-request-field">
+                <span className="new-request-label">Серийный номер</span>
+                <input
+                  className="new-request-control"
+                  value={deviceDraft.serialNumber}
+                  onChange={(event) => setDeviceDraft((p) => ({ ...p, serialNumber: event.target.value }))}
+                  placeholder="Можно оставить пустым"
+                />
+              </label>
+
+              <label className={`new-request-field${deviceErrors.producedYear ? ' new-request-field--error' : ''}`}>
+                <span className="new-request-label">Год выпуска</span>
+                <input
+                  type="number"
+                  min="1990"
+                  className="new-request-control"
+                  value={deviceDraft.producedYear}
+                  onChange={(event) => setDeviceDraft((p) => ({ ...p, producedYear: event.target.value }))}
+                  placeholder="не ранее 1990"
+                />
+                {errorText(deviceErrors, 'producedYear')}
+              </label>
+
+              <label className="new-request-field new-request-field--wide">
+                <span className="new-request-label">Примечание</span>
+                <textarea
+                  className="new-request-control new-request-textarea"
+                  value={deviceDraft.note}
+                  onChange={(event) => setDeviceDraft((p) => ({ ...p, note: event.target.value }))}
+                  rows={2}
+                />
+              </label>
+
+              {selectedModel ? (
+                <p className="new-request-hint new-request-field--wide">
+                  Выбрано: {selectedModel.type} → {selectedModel.name}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="new-request-modal-actions">
+              <button type="button" className="new-request-secondary" onClick={() => setDeviceOpen(false)} disabled={deviceSaving}>
+                Отмена
+              </button>
+              <button type="button" className="new-request-primary" onClick={saveDevice} disabled={deviceSaving}>
+                {deviceSaving ? 'Сохранение…' : 'Сохранить'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

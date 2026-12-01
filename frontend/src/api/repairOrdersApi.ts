@@ -24,6 +24,19 @@ export interface StatsFilters {
   received_to?: string;
 }
 
+export interface CreateRepairOrderPayload {
+  client_id: number;
+  device_id: number;
+  request_status_id: number;
+  accepted_employee_id: number;
+  assigned_employee_id?: number | null;
+  primary_order_id?: number | null;
+  submission_method: string;
+  claimed_defect: string;
+  intake_condition?: string | null;
+  planned_ready_on?: string | null;
+}
+
 const clean = (filters: RepairOrderFilters): RepairOrderFilters => {
   const result: RepairOrderFilters = {};
 
@@ -73,5 +86,15 @@ export const repairOrdersApi = {
     );
 
     return data;
+  },
+
+  create: async (
+    payload: CreateRepairOrderPayload,
+  ): Promise<{ id: number; number: number; received_at: string }> => {
+    const { data } = await apiClient.post<{
+      data: { id: number; number: number; received_at: string };
+    }>('/repair-orders', payload);
+
+    return data.data;
   },
 };

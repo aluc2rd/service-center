@@ -23,7 +23,7 @@ backend/                 Laravel API
   sql/roles.sql          роль service_center_app: SELECT + минимальные DML
 
 frontend/                React SPA
-  src/pages/             E1, E5, E7, E8
+  src/pages/             E1, E2, E5, E7, E8
   src/design/            компоненты Framer-дизайна
   src/api/               HTTP-клиент, без SQL
 
@@ -98,8 +98,15 @@ API: http://127.0.0.1:8000/api/health
 |---|---|---|
 | GET | `/api/health` | проверка соединения |
 | GET | `/api/repair-orders` | список с фильтрами и пагинацией |
+| POST | `/api/repair-orders` | C2: создание заявки, `INSERT ... RETURNING` |
 | GET | `/api/repair-orders/{id}` | карточка заявки |
 | GET | `/api/repair-orders/stats` | статистика |
+| GET | `/api/clients` | клиенты для выбора |
+| POST | `/api/clients` | C2/A1: новый клиент |
+| GET | `/api/devices` | устройства для выбора |
+| POST | `/api/devices` | C2/A2: новое устройство |
+| GET | `/api/device-models` | модели для каскадного списка |
+| GET | `/api/employees` | действующие сотрудники |
 | GET | `/api/request-statuses` | справочник статусов |
 | GET | `/api/device-types` | справочник типов устройств |
 | GET | `/api/work-types` | справочник видов работ |

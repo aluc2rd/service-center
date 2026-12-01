@@ -6,6 +6,7 @@ use App\Http\Requests\RepairOrderFilterRequest;
 use App\Services\RepairOrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Заявки на ремонт. SQL находится в RepairOrderRepository,
@@ -35,6 +36,36 @@ class RepairOrderController extends Controller
 
         return response()->json($this->service->stats($filters));
     }
+    /** POST /api/repair-orders — C2: оформление новой заявки. */
+    public function store(Request $request): JsonResponse
+    {
+        $activeEmployee = Rule::exists('employee', 'employee_id')
+            ->where(fn ($query) => $query->where('is_active', true));
+
+        $data = $request->validate([
+            'client_id' => ['required', 'integer', 'exists:client,client_id'],
+            'device_id' => ['required', 'integer', 'exists:device,device_id'],
+            'request_status_id' => ['required', 'integer', 'exists:request_status,request_status_id'],
+            'accepted_employee_id' => ['required', 'integer', $activeEmployee],
+            'assigned_employee_id' => ['nullable', 'integer', $activeEmployee],
+            'primary_order_id' => ['nullable', 'integer', 'exists:repair_order,repair_order_id'],
+            'submission_method' => ['required', 'string', Rule::in(RepairOrderService::SUBMISSION_METHODS)],
+            'claimed_defect' => ['required', 'string', 'min:30', 'max:4000'],
+            'intake_condition' => ['nullable', 'string', 'max:2000'],
+            'planned_ready_on' => ['nullable', 'date_format:Y-m-d'],
+        ], [
+            'client_id.required' => 'Выберите клиента.',
+            'device_id.required' => 'Выберите устройство.',
+            'request_status_id.required' => 'Выберите статус заявки.',
+            'accepted_employee_id.required' => 'Выберите принявшего сотрудника.',
+            'submission_method.required' => 'Выберите способ подачи заявки.',
+            'claimed_defect.min' => 'Описание неисправности должно содержать не менее 30 символов.',
+            'planned_ready_on.date_format' => 'Плановая дата должна быть в формате ГГГГ-ММ-ДД.',
+        ]);
+
+        return response()->json(['data' => $this->service->create($data)], 201);
+    }
+
     /** GET /api/repair-orders/{id} — карточка заявки. */
     public function show(int $id): JsonResponse
     {

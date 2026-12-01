@@ -136,3 +136,15 @@
   border-color: #ffa39e;
   color: #cf1322;
 }
+
+/* Только что созданная заявка: подсветка строки после возврата из формы. */
+.repair-row--new {
+  background-color: #e6f4ff !important;
+  box-shadow: inset 3px 0 0 #1677ff;
+  animation: repair-row-flash 1.1s ease-out 2;
+}
+
+@keyframes repair-row-flash {
+  0% { background-color: #bae0ff; }
+  100% { background-color: #e6f4ff; }
+}

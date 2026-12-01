@@ -22,6 +22,15 @@ const clean = (filters: ClientFilters): ClientFilters => {
   return result;
 };
 
+export interface CreateClientPayload {
+  email: string;
+  last_name: string;
+  first_name: string;
+  middle_name?: string | null;
+  phone: string;
+  city: string;
+}
+
 export const clientsApi = {
   getList: async (
     filters: ClientFilters = {},
@@ -32,5 +41,11 @@ export const clientsApi = {
     );
 
     return data;
+  },
+
+  create: async (payload: CreateClientPayload): Promise<ClientListItem> => {
+    const { data } = await apiClient.post<{ data: ClientListItem }>('/clients', payload);
+
+    return data.data;
   },
 };

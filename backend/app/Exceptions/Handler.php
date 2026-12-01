@@ -35,6 +35,16 @@ class Handler extends ExceptionHandler
 
         $sqlState = $this->sqlState($e);
 
+        // Ограничения целостности — это ошибки ввода, а не сбой сервера.
+        if (in_array($sqlState, ['23505', '23503', '23514', '23502'], true)) {
+            $constraint = $this->constraintError($e, $sqlState);
+
+            return response()->json([
+                'error' => $constraint['message'],
+                'constraint' => $constraint['constraint'],
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
         $message = match (true) {
             $this->isAuthenticationError($e, $sqlState) => 'Неверный пароль подключения к БД',
             str_starts_with($sqlState, '08') => 'Нет связи с сервером баз данных',
@@ -42,6 +52,50 @@ class Handler extends ExceptionHandler
         };
 
         return response()->json(['error' => $message], Response::HTTP_SERVICE_UNAVAILABLE);
+    }
+
+    /**
+     * Понятное сообщение для нарушения UNIQUE/CHECK/FK/NOT NULL.
+     *
+     * @return array{message: string, constraint: string|null}
+     */
+    private function constraintError(Throwable $e, string $sqlState): array
+    {
+        $raw = $e->getMessage();
+        $constraint = null;
+
+        if (preg_match('/constraint "([^"]+)"/', $raw, $match)) {
+            $constraint = $match[1];
+        } elseif (preg_match('/column "([^"]+)"/', $raw, $match)) {
+            $constraint = $match[1];
+        }
+
+        $messages = [
+            'client_email_key' => 'Клиент с таким email уже зарегистрирован.',
+            'client_phone_check' => 'Телефон должен быть в формате +7 и 10 цифр.',
+            'device_serial_number_key' => 'Устройство с таким серийным номером уже зарегистрировано.',
+            'repair_order_claimed_defect_len_check' => 'Описание неисправности должно содержать не менее 30 символов.',
+            'repair_order_planned_not_earlier_check' => 'Плановая дата выдачи не может быть раньше даты приёмки.',
+            'repair_order_issued_after_received_check' => 'Дата выдачи должна быть позже даты приёмки.',
+            'repair_order_submission_method_check' => 'Выберите способ подачи из списка.',
+            'payment_amount_check' => 'Сумма платежа должна быть больше нуля.',
+            'payment_payment_method_check' => 'Выберите способ оплаты из списка.',
+            'payment_purpose_check' => 'Выберите назначение платежа из списка.',
+        ];
+
+        if ($constraint !== null && isset($messages[$constraint])) {
+            return ['message' => $messages[$constraint], 'constraint' => $constraint];
+        }
+
+        if ($sqlState === '23502') {
+            return ['message' => 'Заполните все обязательные поля.', 'constraint' => $constraint];
+        }
+
+        if ($sqlState === '23503') {
+            return ['message' => 'Связанная запись не найдена или уже используется.', 'constraint' => $constraint];
+        }
+
+        return ['message' => 'Данные не соответствуют ограничениям базы данных.', 'constraint' => $constraint];
     }
 
     /**

@@ -1,0 +1,304 @@
+import type { ChangeEvent, FormEvent } from 'react';
+import type {
+  ClientListItem,
+  DeviceListItem,
+  DictionaryItem,
+  EmployeeItem,
+} from '../api/types';
+import './styles/appHeader.css';
+import './styles/newRequest.css';
+
+export interface NewRequestValues {
+  clientId: string;
+  deviceId: string;
+  statusId: string;
+  acceptedEmployeeId: string;
+  assignedEmployeeId: string;
+  submissionMethod: string;
+  claimedDefect: string;
+  intakeCondition: string;
+  plannedReadyOn: string;
+}
+
+export type NewRequestErrors = Partial<Record<keyof NewRequestValues, string>>;
+
+interface Props {
+  values: NewRequestValues;
+  errors: NewRequestErrors;
+  submitError: string | null;
+  submitting: boolean;
+  receivedAt: string;
+  clients: ClientListItem[];
+  devices: DeviceListItem[];
+  statuses: DictionaryItem[];
+  employees: EmployeeItem[];
+  onChange: (patch: Partial<NewRequestValues>) => void;
+  onSubmit: () => void;
+  onCancel: () => void;
+  onOpenStatistics: () => void;
+  onOpenClientModal: () => void;
+  onOpenDeviceModal: () => void;
+}
+
+const required = (label: string) => (
+  <>
+    {label}
+    <span className="new-request-required" aria-hidden="true"> *</span>
+  </>
+);
+
+const errorFor = (errors: NewRequestErrors, key: keyof NewRequestValues) =>
+  errors[key] ? <span className="new-request-error">{errors[key]}</span> : null;
+
+export default function NewRequestDesign({
+  values,
+  errors,
+  submitError,
+  submitting,
+  receivedAt,
+  clients,
+  devices,
+  statuses,
+  employees,
+  onChange,
+  onSubmit,
+  onCancel,
+  onOpenStatistics,
+  onOpenClientModal,
+  onOpenDeviceModal,
+}: Props) {
+  const selectedClient = clients.find((client) => String(client.id) === values.clientId);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSubmit();
+  };
+
+  return (
+    <div id="main">
+      <div className="new-request-page">
+        <header className="app-header">
+          <div className="app-header__brand">
+            <div className="app-header__logo">
+              <img src="/images/wrench-white.svg" width="19" height="19" alt="" aria-hidden="true" />
+            </div>
+            <span className="app-header__brand-name">СервисЦентр</span>
+          </div>
+
+          <nav className="app-header__nav" aria-label="Основная навигация">
+            <button type="button" className="app-header__nav-link app-header__nav-link--active" aria-current="page">
+              Заявки
+            </button>
+            <button type="button" className="app-header__nav-link" onClick={onOpenStatistics}>
+              Статистика
+            </button>
+          </nav>
+
+          <div className="app-header__user" aria-label="Пользователь">
+            <img className="app-header__bell" src="/images/bell-darkgray.svg" width="19" height="19" alt="" aria-hidden="true" />
+            <span className="app-header__avatar" aria-hidden="true">ИС</span>
+            <span className="app-header__user-name">Соколова И.</span>
+            <img className="app-header__chevron" src="/images/chevron-down-gray.svg" width="16" height="16" alt="" aria-hidden="true" />
+          </div>
+        </header>
+
+        <main className="new-request-main">
+          <button type="button" className="new-request-back" onClick={onCancel}>
+            <span aria-hidden="true">←</span> Назад к списку
+          </button>
+
+          <div className="new-request-heading">
+            <h1>Новая заявка на ремонт</h1>
+            <p>Номер заявки присваивается автоматически после сохранения</p>
+          </div>
+
+          <form className="new-request-card" onSubmit={handleSubmit} noValidate>
+            {submitError ? <div className="new-request-banner" role="alert">{submitError}</div> : null}
+
+            <section className="new-request-section">
+              <h2>Клиент и устройство</h2>
+
+              <div className="new-request-grid">
+                <label className={`new-request-field${errors.clientId ? ' new-request-field--error' : ''}`}>
+                  <span className="new-request-label">{required('Клиент')}</span>
+                  <select
+                    className="new-request-control"
+                    value={values.clientId}
+                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ clientId: event.target.value })}
+                  >
+                    <option value="">Выберите клиента</option>
+                    {clients.map((client) => (
+                      <option key={client.id} value={client.id}>
+                        {client.full_name} — {client.phone}
+                      </option>
+                    ))}
+                  </select>
+                  {errorFor(errors, 'clientId')}
+                </label>
+
+                <div className="new-request-field">
+                  <span className="new-request-label">{required('Устройство')}</span>
+                  <select
+                    className={`new-request-control${errors.deviceId ? ' new-request-control--error' : ''}`}
+                    value={values.deviceId}
+                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ deviceId: event.target.value })}
+                  >
+                    <option value="">Выберите устройство</option>
+                    {devices.map((device) => (
+                      <option key={device.id} value={device.id}>
+                        {device.model.name} — {device.serial_number ?? 'без серийного номера'} ({device.type.name})
+                      </option>
+                    ))}
+                  </select>
+                  {errorFor(errors, 'deviceId')}
+                  <button type="button" className="new-request-link" onClick={onOpenDeviceModal}>
+                    + Добавить устройство
+                  </button>
+                </div>
+              </div>
+
+              <div className="new-request-client-line">
+                <button type="button" className="new-request-link" onClick={onOpenClientModal}>
+                  + Зарегистрировать нового клиента
+                </button>
+                {selectedClient ? (
+                  <span className="new-request-hint">
+                    {selectedClient.phone}, {selectedClient.city}
+                  </span>
+                ) : null}
+              </div>
+            </section>
+
+            <section className="new-request-section">
+              <h2>Приёмка</h2>
+
+              <div className="new-request-grid">
+                <label className="new-request-field">
+                  <span className="new-request-label">Дата и время приёмки</span>
+                  <input className="new-request-control" value={receivedAt} readOnly aria-readonly="true" />
+                  <span className="new-request-hint">Подставляется автоматически (DEFAULT now())</span>
+                </label>
+
+                <label className={`new-request-field${errors.submissionMethod ? ' new-request-field--error' : ''}`}>
+                  <span className="new-request-label">{required('Способ подачи заявки')}</span>
+                  <select
+                    className="new-request-control"
+                    value={values.submissionMethod}
+                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ submissionMethod: event.target.value })}
+                  >
+                    <option value="">Выберите способ подачи</option>
+                    <option value="онлайн">онлайн</option>
+                    <option value="в пункте">в пункте</option>
+                    <option value="курьер">курьер</option>
+                  </select>
+                  {errorFor(errors, 'submissionMethod')}
+                </label>
+              </div>
+
+              <label className={`new-request-field${errors.claimedDefect ? ' new-request-field--error' : ''}`}>
+                <span className="new-request-label">{required('Заявленная неисправность')}</span>
+                <textarea
+                  className="new-request-control new-request-textarea"
+                  value={values.claimedDefect}
+                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange({ claimedDefect: event.target.value })}
+                  placeholder="Опишите неисправность не короче 30 символов"
+                  rows={3}
+                />
+                <span className="new-request-hint">{values.claimedDefect.trim().length} символов, минимум 30</span>
+                {errorFor(errors, 'claimedDefect')}
+              </label>
+
+              <label className="new-request-field">
+                <span className="new-request-label">Состояние и комплектность при приёмке</span>
+                <textarea
+                  className="new-request-control new-request-textarea"
+                  value={values.intakeCondition}
+                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange({ intakeCondition: event.target.value })}
+                  placeholder="Необязательно: царапины, комплектность, внешний вид"
+                  rows={2}
+                />
+              </label>
+            </section>
+
+            <section className="new-request-section">
+              <h2>Исполнение</h2>
+
+              <div className="new-request-grid">
+                <label className={`new-request-field${errors.statusId ? ' new-request-field--error' : ''}`}>
+                  <span className="new-request-label">{required('Статус заявки')}</span>
+                  <select
+                    className="new-request-control"
+                    value={values.statusId}
+                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ statusId: event.target.value })}
+                  >
+                    <option value="">Выберите статус</option>
+                    {statuses.map((status) => (
+                      <option key={status.id} value={status.id}>{status.name}</option>
+                    ))}
+                  </select>
+                  {errorFor(errors, 'statusId')}
+                </label>
+
+                <label className={`new-request-field${errors.acceptedEmployeeId ? ' new-request-field--error' : ''}`}>
+                  <span className="new-request-label">{required('Принявший сотрудник')}</span>
+                  <select
+                    className="new-request-control"
+                    value={values.acceptedEmployeeId}
+                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ acceptedEmployeeId: event.target.value })}
+                  >
+                    <option value="">Выберите сотрудника</option>
+                    {employees.map((employee) => (
+                      <option key={employee.id} value={employee.id}>{employee.full_name}</option>
+                    ))}
+                  </select>
+                  {errorFor(errors, 'acceptedEmployeeId')}
+                </label>
+              </div>
+
+              <div className="new-request-grid">
+                <label className="new-request-field">
+                  <span className="new-request-label">Исполнитель</span>
+                  <select
+                    className="new-request-control"
+                    value={values.assignedEmployeeId}
+                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ assignedEmployeeId: event.target.value })}
+                  >
+                    <option value="">— не назначен —</option>
+                    {employees.map((employee) => (
+                      <option key={employee.id} value={employee.id}>{employee.full_name}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="new-request-field">
+                  <span className="new-request-label">Плановая дата выдачи</span>
+                  <input
+                    type="date"
+                    className={`new-request-control${errors.plannedReadyOn ? ' new-request-control--error' : ''}`}
+                    value={values.plannedReadyOn}
+                    onChange={(event: ChangeEvent<HTMLInputElement>) => onChange({ plannedReadyOn: event.target.value })}
+                  />
+                  {errorFor(errors, 'plannedReadyOn')}
+                </label>
+              </div>
+
+              <p className="new-request-note">
+                Суррогатный номер заявки не вводится: его присвоит база. Дата приёмки и дата выдачи по умолчанию
+                берутся из DEFAULT; поле выдачи здесь не заполняется.
+              </p>
+            </section>
+
+            <div className="new-request-actions">
+              <button type="submit" className="new-request-primary" disabled={submitting}>
+                {submitting ? 'Сохранение…' : 'Сохранить'}
+              </button>
+              <button type="button" className="new-request-secondary" onClick={onCancel} disabled={submitting}>
+                Отмена
+              </button>
+            </div>
+          </form>
+        </main>
+      </div>
+    </div>
+  );
+}

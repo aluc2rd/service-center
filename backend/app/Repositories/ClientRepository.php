@@ -19,6 +19,33 @@ class ClientRepository extends BaseRepository
      * @param  array<string, mixed>  $filters
      * @return array{data: array<int, array<string, mixed>>, meta: array<string, int>}
      */
+    /**
+     * C2/A1: INSERT с явным перечнем столбцов. client_id не передаётся —
+     * его генерирует identity-последовательность; RETURNING возвращает ключ.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function create(array $data): array
+    {
+        $row = DB::selectOne(
+            'INSERT INTO client (email, last_name, first_name, middle_name, phone, city)
+             VALUES (?, ?, ?, ?, ?, ?)
+             RETURNING client_id, email, last_name, first_name, middle_name, phone, city, registered_at,
+                       0 AS orders_count',
+            [
+                $data['email'],
+                $data['last_name'],
+                $data['first_name'],
+                $data['middle_name'] ?? null,
+                $data['phone'],
+                $data['city'],
+            ]
+        );
+
+        return $this->mapItem($row);
+    }
+
     public function paginate(
         array $filters,
         ?string $sort,
