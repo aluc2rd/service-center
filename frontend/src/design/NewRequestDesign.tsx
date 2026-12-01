@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import type {
   ClientListItem,
@@ -5,6 +6,7 @@ import type {
   DictionaryItem,
   EmployeeItem,
 } from '../api/types';
+import SearchableSelect from '../components/SearchableSelect';
 import './styles/appHeader.css';
 import './styles/newRequest.css';
 
@@ -79,6 +81,34 @@ export default function NewRequestDesign({
 }: Props) {
   const selectedClient = clients.find((client) => String(client.id) === values.clientId);
 
+  const clientOptions = useMemo(
+    () => clients.map((client) => ({
+      value: String(client.id),
+      label: client.full_name,
+      meta: client.phone,
+      searchText: `${client.full_name} ${client.phone} ${client.email} ${client.city ?? ''}`,
+    })),
+    [clients],
+  );
+
+  const deviceOptions = useMemo(
+    () => devices.map((device) => ({
+      value: String(device.id),
+      label: `${device.model.name} — ${device.serial_number ?? 'без серийного номера'}`,
+      meta: [device.type.name, device.produced_year ? `${device.produced_year} г.` : null]
+        .filter(Boolean)
+        .join(', '),
+      searchText: [
+        device.model.name,
+        device.model.manufacturer,
+        device.serial_number ?? '',
+        device.type.name,
+        device.produced_year ?? '',
+      ].join(' '),
+    })),
+    [devices],
+  );
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit();
@@ -135,35 +165,27 @@ export default function NewRequestDesign({
               <div className="new-request-grid">
                 <label className={`new-request-field${errors.clientId ? ' new-request-field--error' : ''}`}>
                   <span className="new-request-label">{required('Клиент')}</span>
-                  <select
-                    className="new-request-control"
+                  <SearchableSelect
+                    options={clientOptions}
                     value={values.clientId}
-                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ clientId: event.target.value })}
-                  >
-                    <option value="">Выберите клиента</option>
-                    {clients.map((client) => (
-                      <option key={client.id} value={client.id}>
-                        {client.full_name} — {client.phone}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(clientId) => onChange({ clientId })}
+                    placeholder="Выберите клиента"
+                    searchPlaceholder="Начните вводить ФИО, телефон или email"
+                    ariaLabel="Клиент"
+                  />
                   {errorFor(errors, 'clientId')}
                 </label>
 
-                <div className="new-request-field">
+                <div className={`new-request-field${errors.deviceId ? ' new-request-field--error' : ''}`}>
                   <span className="new-request-label">{required('Устройство')}</span>
-                  <select
-                    className={`new-request-control${errors.deviceId ? ' new-request-control--error' : ''}`}
+                  <SearchableSelect
+                    options={deviceOptions}
                     value={values.deviceId}
-                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ deviceId: event.target.value })}
-                  >
-                    <option value="">Выберите устройство</option>
-                    {devices.map((device) => (
-                      <option key={device.id} value={device.id}>
-                        {device.model.name} — {device.serial_number ?? 'без серийного номера'} ({device.type.name})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(deviceId) => onChange({ deviceId })}
+                    placeholder="Выберите устройство"
+                    searchPlaceholder="Начните вводить модель, серийный номер или тип"
+                    ariaLabel="Устройство"
+                  />
                   {errorFor(errors, 'deviceId')}
                   {showCreateLinks ? (
                     <button type="button" className="new-request-link" onClick={onOpenDeviceModal}>
