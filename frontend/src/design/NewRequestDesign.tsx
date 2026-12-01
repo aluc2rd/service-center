@@ -328,9 +328,21 @@ export default function NewRequestDesign({
                   <span className="new-request-label">Плановая дата выдачи</span>
                   <input
                     type="date"
-                    className={`new-request-control${errors.plannedReadyOn ? ' new-request-control--error' : ''}`}
+                    className={`new-request-control new-request-date-input${errors.plannedReadyOn ? ' new-request-control--error' : ''}`}
                     value={values.plannedReadyOn}
                     onChange={(event: ChangeEvent<HTMLInputElement>) => onChange({ plannedReadyOn: event.target.value })}
+                    onClick={(event) => {
+                      const input = event.currentTarget;
+                      if (typeof input.showPicker === 'function') {
+                        try {
+                          input.showPicker();
+                        } catch {
+                          input.focus();
+                        }
+                      } else {
+                        input.focus();
+                      }
+                    }}
                   />
                   {errorFor(errors, 'plannedReadyOn')}
                 </label>

@@ -140,6 +140,10 @@ select.new-request-control {
   background-size: 12px 8px;
 }
 
+.new-request-date-input {
+  cursor: pointer;
+}
+
 .new-request-control:focus {
   border-color: #1677ff;
   box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.12);
