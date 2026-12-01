@@ -84,6 +84,7 @@ export default function NewRequestDesign({
   onOpenDeviceModal,
 }: Props) {
   const selectedClient = clients.find((client) => String(client.id) === values.clientId);
+  const selectedDevice = devices.find((device) => String(device.id) === values.deviceId);
 
   const clientOptions = useMemo(
     () => clients.map((client) => ({
@@ -182,32 +183,46 @@ export default function NewRequestDesign({
             {submitError ? <div className="new-request-banner" role="alert">{submitError}</div> : null}
 
             <section className="new-request-section">
-              <h2>Клиент и устройство</h2>
+              <h2>{mode === 'edit' ? 'Сведения о заявке' : 'Клиент и устройство'}</h2>
 
               <div className="new-request-grid">
                 <label className={`new-request-field${errors.clientId ? ' new-request-field--error' : ''}`}>
                   <span className="new-request-label">{required('Клиент')}</span>
-                  <SearchableSelect
-                    options={clientOptions}
-                    value={values.clientId}
-                    onChange={(clientId) => onChange({ clientId })}
-                    placeholder="Выберите клиента"
-                    searchPlaceholder="Начните вводить ФИО, телефон или email"
-                    ariaLabel="Клиент"
-                  />
+                  {mode === 'edit' ? (
+                    <div className="new-request-control new-request-readonly">
+                      {selectedClient?.full_name ?? '—'}
+                    </div>
+                  ) : (
+                    <SearchableSelect
+                      options={clientOptions}
+                      value={values.clientId}
+                      onChange={(clientId) => onChange({ clientId })}
+                      placeholder="Выберите клиента"
+                      searchPlaceholder="Начните вводить ФИО, телефон или email"
+                      ariaLabel="Клиент"
+                    />
+                  )}
                   {errorFor(errors, 'clientId')}
                 </label>
 
                 <div className={`new-request-field${errors.deviceId ? ' new-request-field--error' : ''}`}>
                   <span className="new-request-label">{required('Устройство')}</span>
-                  <SearchableSelect
-                    options={deviceOptions}
-                    value={values.deviceId}
-                    onChange={(deviceId) => onChange({ deviceId })}
-                    placeholder="Выберите устройство"
-                    searchPlaceholder="Начните вводить модель, серийный номер или тип"
-                    ariaLabel="Устройство"
-                  />
+                  {mode === 'edit' ? (
+                    <div className="new-request-control new-request-readonly">
+                      {selectedDevice
+                        ? `${selectedDevice.model.name} — ${selectedDevice.serial_number ?? 'без серийного номера'}`
+                        : '—'}
+                    </div>
+                  ) : (
+                    <SearchableSelect
+                      options={deviceOptions}
+                      value={values.deviceId}
+                      onChange={(deviceId) => onChange({ deviceId })}
+                      placeholder="Выберите устройство"
+                      searchPlaceholder="Начните вводить модель, серийный номер или тип"
+                      ariaLabel="Устройство"
+                    />
+                  )}
                   {errorFor(errors, 'deviceId')}
                   {showCreateLinks ? (
                     <button type="button" className="new-request-link" onClick={onOpenDeviceModal}>
@@ -232,7 +247,7 @@ export default function NewRequestDesign({
             </section>
 
             <section className="new-request-section">
-              <h2>Приёмка</h2>
+              {mode === 'create' ? <h2>Приёмка</h2> : null}
 
               <div className="new-request-grid">
                 <label className="new-request-field">
@@ -247,6 +262,7 @@ export default function NewRequestDesign({
                     className="new-request-control"
                     value={values.submissionMethod}
                     onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ submissionMethod: event.target.value })}
+                    disabled={mode === 'edit'}
                   >
                     <option value="">Выберите способ подачи</option>
                     <option value="онлайн">онлайн</option>
@@ -265,6 +281,7 @@ export default function NewRequestDesign({
                   onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange({ claimedDefect: event.target.value })}
                   placeholder="Опишите неисправность не короче 30 символов"
                   rows={3}
+                  readOnly={mode === 'edit'}
                 />
                 <span className="new-request-hint">{values.claimedDefect.trim().length} символов, минимум 30</span>
                 {errorFor(errors, 'claimedDefect')}
@@ -278,12 +295,13 @@ export default function NewRequestDesign({
                   onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange({ intakeCondition: event.target.value })}
                   placeholder="Необязательно: царапины, комплектность, внешний вид"
                   rows={2}
+                  readOnly={mode === 'edit'}
                 />
               </label>
             </section>
 
             <section className="new-request-section">
-              <h2>Исполнение</h2>
+              <h2>{mode === 'edit' ? 'Статус и выполнение' : 'Исполнение'}</h2>
 
               <div className="new-request-grid">
                 <label className={`new-request-field${errors.statusId ? ' new-request-field--error' : ''}`}>
@@ -405,6 +423,8 @@ export default function NewRequestDesign({
               </p>
             </section>
 
+            {mode === 'edit' && order ? <OrderDetailsSection order={order} /> : null}
+
             <div className="new-request-actions">
               <button type="submit" className="new-request-primary" disabled={submitting}>
                 {submitting ? 'Сохранение…' : 'Сохранить'}
@@ -414,7 +434,6 @@ export default function NewRequestDesign({
               </button>
             </div>
           </form>
-          {mode === 'edit' && order ? <OrderDetailsSection order={order} /> : null}
         </main>
       </div>
     </div>

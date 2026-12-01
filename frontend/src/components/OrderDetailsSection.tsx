@@ -61,6 +61,39 @@ export default function OrderDetailsSection({ order }: Props) {
 
       <div className="edit-details-block">
         <div className="edit-details-heading">
+          <h3>Оплата</h3>
+          <span>{rub(totals.paid_total)}</span>
+        </div>
+        {order.payments.length === 0 ? (
+          <p className="edit-details-empty">Оплата не внесена.</p>
+        ) : (
+          <div className="edit-details-table-wrap">
+            <table className="edit-details-table">
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Сумма</th>
+                  <th>Способ</th>
+                  <th>Назначение</th>
+                </tr>
+              </thead>
+              <tbody>
+                {order.payments.map((payment) => (
+                  <tr key={payment.payment_id}>
+                    <td>{formatDate(payment.paid_at)}</td>
+                    <td>{rub(payment.amount)}</td>
+                    <td>{payment.payment_method}</td>
+                    <td>{payment.purpose || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="edit-details-block">
+        <div className="edit-details-heading">
           <h3>Установленные запчасти</h3>
           <span>{rub(totals.parts_total)}</span>
         </div>
@@ -88,39 +121,6 @@ export default function OrderDetailsSection({ order }: Props) {
                     <td>{rub(part.price)}</td>
                     <td>{formatDateOnly(part.installed_on)}</td>
                     <td>{rub(part.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      <div className="edit-details-block">
-        <div className="edit-details-heading">
-          <h3>Оплата</h3>
-          <span>{rub(totals.paid_total)}</span>
-        </div>
-        {order.payments.length === 0 ? (
-          <p className="edit-details-empty">Оплата не внесена.</p>
-        ) : (
-          <div className="edit-details-table-wrap">
-            <table className="edit-details-table">
-              <thead>
-                <tr>
-                  <th>Дата</th>
-                  <th>Сумма</th>
-                  <th>Способ</th>
-                  <th>Назначение</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.payments.map((payment) => (
-                  <tr key={payment.payment_id}>
-                    <td>{formatDate(payment.paid_at)}</td>
-                    <td>{rub(payment.amount)}</td>
-                    <td>{payment.payment_method}</td>
-                    <td>{payment.purpose || '—'}</td>
                   </tr>
                 ))}
               </tbody>

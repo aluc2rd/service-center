@@ -154,6 +154,19 @@ select.new-request-control {
   color: #8c8c8c;
 }
 
+.new-request-control:disabled {
+  background: #fafafa;
+  color: #8c8c8c;
+  cursor: not-allowed;
+}
+
+.new-request-readonly {
+  display: flex;
+  align-items: center;
+  background: #fafafa;
+  color: #8c8c8c;
+}
+
 .new-request-control--error,
 .new-request-field--error .new-request-control {
   border-color: #ff4d4f;
