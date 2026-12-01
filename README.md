@@ -20,7 +20,7 @@ backend/                 Laravel API
   app/Database/          PostgresConnector (DSN, таймауты)
   app/Exceptions/        PDOException → JSON без stack trace
   config/database.php    единая настройка pgsql
-  sql/roles.sql          роль service_center_app (только SELECT)
+  sql/roles.sql          роль service_center_app: SELECT + минимальные DML
 
 frontend/                React SPA
   src/pages/             E1, E5, E7, E8
@@ -56,7 +56,7 @@ $psql = "C:\Program Files\PostgreSQL\18\bin\psql.exe"
 # Восстановление схемы и демо-данных (21 заявка)
 & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -f DB/lr3_postgres.sql
 
-# Роль приложения и права только на SELECT
+# Роль приложения: SELECT на 12 таблиц + минимальные DML по трассировке
 & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -f backend/sql/roles.sql
 
 # Настоящий пароль роли — только локально
@@ -130,6 +130,6 @@ $env:PGPASSWORD='<APP_PASSWORD>'
 
 - `backend/.env` и `frontend/.env` не входят в git;
 - в `roles.sql` пароль — заглушка `CHANGE_ME`;
-- роль `service_center_app` имеет только `SELECT` на 12 таблиц;
+- роль `service_center_app` имеет `SELECT` на 12 таблиц и минимальные права записи по трассировке ЛР2: `INSERT` на `client`, `device`, `repair_order`, `performed_work`, `installed_part`, `payment`; `UPDATE` только на `repair_order`; `DELETE` на `repair_order` и каскадные дочерние таблицы. Справочники и каталоги остаются только для чтения;
 - SQL-значения передаются через bindings, сортировка — по белому списку;
 - в репозитории только корневой `README.md`; остальные `.md` игнорируются.
