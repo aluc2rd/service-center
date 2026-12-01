@@ -5,6 +5,7 @@ import { formatDateOnly } from '../utils/formatters';
 import '../design/styles/fonts.css';
 import '../design/styles/indexE1.css';
 import '../design/styles/controls.css';
+import '../design/styles/appHeader.css';
 
 interface Props {
   rows: RepairOrderListItem[];
@@ -29,6 +30,8 @@ interface Props {
   onPageChange?: (page: number) => void;
   /** Сброс всех фильтров и сортировки. */
   onResetFilters?: () => void;
+  /** Переход на экран статистики из верхней панели. */
+  onOpenStatistics?: () => void;
   /** Карандаш в строке: открыть редактирование заявки. */
   onEditOrder?: (id: number) => void;
   /** Рубль в строке: открыть окно оплаты по заявке. */
@@ -333,6 +336,7 @@ export default function RepairOrdersDesign({
   onSortChange,
   onPageChange,
   onResetFilters,
+  onOpenStatistics,
   onEditOrder,
   onPayOrder,
 }: Props) {
@@ -378,6 +382,39 @@ export default function RepairOrdersDesign({
   return (
     <div id="main">
       <div data-framer-root="" className="framer-fxqsr framer-iV8IJ framer-t3mSk framer-tevE2 framer-72rtr7" style={{minHeight: "100vh", width: "auto"} as CSSProperties}>
+        <header className="app-header" data-framer-name="Верхняя панель">
+          <div className="app-header__brand">
+            <div className="app-header__logo">
+              <img src="/images/wrench-white.svg" width="24" height="24" alt="" aria-hidden="true" />
+            </div>
+            <span className="app-header__brand-name">СервисЦентр</span>
+          </div>
+
+          <nav className="app-header__nav" aria-label="Основная навигация">
+            <button
+              type="button"
+              className="app-header__nav-link app-header__nav-link--active"
+              aria-current="page"
+            >
+              Заявки
+            </button>
+            <button
+              type="button"
+              className="app-header__nav-link"
+              onClick={onOpenStatistics}
+            >
+              Статистика
+            </button>
+          </nav>
+
+          <div className="app-header__user" aria-label="Пользователь">
+            <img className="app-header__bell" src="/images/bell-darkgray.svg" width="24" height="24" alt="" aria-hidden="true" />
+            <span className="app-header__avatar" aria-hidden="true">ИС</span>
+            <span className="app-header__user-name">Соколова И.</span>
+            <img className="app-header__chevron" src="/images/chevron-down-gray.svg" width="24" height="24" alt="" aria-hidden="true" />
+          </div>
+        </header>
+
         <div className="framer-11umqrv" data-framer-name="Рабочая область">
           <div className="framer-obyfb8" data-framer-name="Заголовок страницы">
             <div className="framer-1mkw48s" data-framer-name="Заявки на ремонт" data-framer-component-type="RichTextContainer" style={{transform: "none"} as CSSProperties}>

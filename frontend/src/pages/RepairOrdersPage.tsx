@@ -144,6 +144,7 @@ export default function RepairOrdersPage() {
       onSortChange={handleSortChange}
       onPageChange={handlePageChange}
       onResetFilters={handleResetFilters}
+      onOpenStatistics={() => navigate('/statistics')}
       onEditOrder={(id) => navigate(`/repair-orders/${id}/edit`)}
       onPayOrder={(id) => navigate(`/repair-orders/${id}/payment`)}
     />

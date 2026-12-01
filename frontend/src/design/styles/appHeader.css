@@ -1,0 +1,130 @@
+#main .app-header {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 68px;
+  align-items: center;
+  gap: 48px;
+  width: 100%;
+  max-width: 1600px;
+  height: 68px;
+  margin: 0 auto;
+  padding: 0 32px;
+  border-bottom: 1px solid #e8e8e8;
+  background: #fff;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+}
+
+#main .app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+#main .app-header__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #1677ff;
+}
+
+#main .app-header__brand-name {
+  color: #262626;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+#main .app-header__nav {
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+  flex: 1 0 0;
+  height: 68px;
+}
+
+#main .app-header__nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 68px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #595959;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#main .app-header__nav-link:hover {
+  color: #1677ff;
+}
+
+#main .app-header__nav-link--active {
+  color: #1677ff;
+}
+
+#main .app-header__nav-link--active::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  left: 4px;
+  height: 2px;
+  background: #1677ff;
+}
+
+#main .app-header__nav-link:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: -4px;
+  border-radius: 2px;
+}
+
+#main .app-header__user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+
+#main .app-header__bell {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+#main .app-header__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1677ff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+#main .app-header__user-name {
+  color: #262626;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+#main .app-header__chevron {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
