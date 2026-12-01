@@ -3,9 +3,7 @@ import type { ChangeEvent } from 'react';
 import { dictionariesApi } from '../api/dictionariesApi';
 import { repairOrdersApi } from '../api/repairOrdersApi';
 import type {
-  EmployeeItem,
   PartItem,
-  Payment,
   PerformedWork,
   RepairOrderDetail,
   WorkTypeItem,
@@ -15,7 +13,6 @@ import '../design/styles/editDetails.css';
 
 interface Props {
   order: RepairOrderDetail;
-  employees: EmployeeItem[];
   onChanged: () => void;
 }
 
@@ -34,18 +31,9 @@ type PartDraft = {
   installed_on: string;
 };
 
-type PaymentDraft = {
-  employee_id: string;
-  amount: string;
-  payment_method: string;
-  purpose: string;
-  paid_at: string;
-};
-
 type Editor =
   | { kind: 'work'; mode: 'create' | 'edit'; oldKey?: number; draft: WorkDraft }
-  | { kind: 'part'; mode: 'create' | 'edit'; oldKey?: number; draft: PartDraft }
-  | { kind: 'payment'; mode: 'create' | 'edit'; oldKey?: number; draft: PaymentDraft };
+  | { kind: 'part'; mode: 'create' | 'edit'; oldKey?: number; draft: PartDraft };
 
 const rub = (value: string | number | null | undefined): string => {
   const number = Number(value ?? 0);
@@ -69,14 +57,6 @@ const emptyPart = (): PartDraft => ({
   installed_on: today(),
 });
 
-const emptyPayment = (employees: EmployeeItem[]): PaymentDraft => ({
-  employee_id: employees[0] ? String(employees[0].id) : '',
-  amount: '0',
-  payment_method: 'карта',
-  purpose: 'окончательный расчёт',
-  paid_at: today(),
-});
-
 const workDraft = (work: PerformedWork): WorkDraft => ({
   work_type_id: String(work.work_type_id),
   performed_on: work.performed_on.slice(0, 10),
@@ -92,15 +72,7 @@ const partDraft = (part: RepairOrderDetail['parts'][number]): PartDraft => ({
   installed_on: part.installed_on.slice(0, 10),
 });
 
-const paymentDraft = (payment: Payment): PaymentDraft => ({
-  employee_id: payment.employee ? String(payment.employee.id) : '',
-  amount: payment.amount,
-  payment_method: payment.payment_method,
-  purpose: payment.purpose,
-  paid_at: payment.paid_at.slice(0, 10),
-});
-
-export default function OrderDetailsSection({ order, employees, onChanged }: Props) {
+export default function OrderDetailsSection({ order, onChanged }: Props) {
   const [workTypes, setWorkTypes] = useState<WorkTypeItem[]>([]);
   const [parts, setParts] = useState<PartItem[]>([]);
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -156,20 +128,6 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
         } else {
           await repairOrdersApi.addPart(order.id, payload);
         }
-      } else {
-        const payload = {
-          employee_id: Number(editor.draft.employee_id),
-          amount: Number(editor.draft.amount),
-          payment_method: editor.draft.payment_method,
-          purpose: editor.draft.purpose,
-          paid_at: editor.draft.paid_at || null,
-        };
-
-        if (editor.mode === 'edit' && editor.oldKey !== undefined) {
-          await repairOrdersApi.updatePayment(order.id, editor.oldKey, payload);
-        } else {
-          await repairOrdersApi.addPayment(order.id, payload);
-        }
       }
 
       setEditor(null);
@@ -181,8 +139,8 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
     }
   };
 
-  const remove = async (kind: 'work' | 'part' | 'payment', key: number) => {
-    const label = kind === 'work' ? 'работу' : kind === 'part' ? 'запчасть' : 'платёж';
+  const remove = async (kind: 'work' | 'part', key: number) => {
+    const label = kind === 'work' ? 'работу' : 'запчасть';
     if (!window.confirm(`Удалить ${label}?`) || saving) {
       return;
     }
@@ -193,10 +151,8 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
     try {
       if (kind === 'work') {
         await repairOrdersApi.deleteWork(order.id, key);
-      } else if (kind === 'part') {
-        await repairOrdersApi.deletePart(order.id, key);
       } else {
-        await repairOrdersApi.deletePayment(order.id, key);
+        await repairOrdersApi.deletePart(order.id, key);
       }
       onChanged();
     } catch (deleteError) {
@@ -355,87 +311,8 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
       <div className="edit-details-block">
         <div className="edit-details-heading">
           <h3>Оплата</h3>
-          <div className="edit-details-heading-actions">
-            <span>{rub(totals.paid_total)}</span>
-            <button
-              type="button"
-              className="edit-details-add"
-              onClick={() => setEditor({ kind: 'payment', mode: 'create', draft: emptyPayment(employees) })}
-            >
-              + Добавить оплату
-            </button>
-          </div>
+          <span>{rub(totals.paid_total)}</span>
         </div>
-
-        {editor?.kind === 'payment' ? (
-          <div className="edit-details-editor">
-            <div className="edit-details-editor-grid">
-              <label className="edit-details-field">
-                <span>Сумма</span>
-                <input
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  value={editor.draft.amount}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, amount: event.target.value } })}
-                />
-              </label>
-              <label className="edit-details-field">
-                <span>Дата</span>
-                <input
-                  type="date"
-                  value={editor.draft.paid_at}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, paid_at: event.target.value } })}
-                />
-              </label>
-              <label className="edit-details-field">
-                <span>Способ</span>
-                <select
-                  value={editor.draft.payment_method}
-                  onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, payment_method: event.target.value } })}
-                >
-                  <option value="наличные">наличные</option>
-                  <option value="карта">карта</option>
-                  <option value="перевод">перевод</option>
-                </select>
-              </label>
-              <label className="edit-details-field">
-                <span>Назначение</span>
-                <select
-                  value={editor.draft.purpose}
-                  onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, purpose: event.target.value } })}
-                >
-                  <option value="предоплата">предоплата</option>
-                  <option value="окончательный расчёт">окончательный расчёт</option>
-                </select>
-              </label>
-              <label className="edit-details-field edit-details-field--wide">
-                <span>Сотрудник</span>
-                <select
-                  value={editor.draft.employee_id}
-                  onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, employee_id: event.target.value } })}
-                >
-                  {employees.map((employee) => (
-                    <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="edit-details-editor-actions">
-              <button type="button" className="new-request-primary" onClick={save} disabled={saving}>
-                {saving ? 'Сохранение…' : 'Сохранить'}
-              </button>
-              <button type="button" className="new-request-secondary" onClick={() => setEditor(null)} disabled={saving}>
-                Отмена
-              </button>
-            </div>
-          </div>
-        ) : null}
 
         {order.payments.length === 0 ? (
           <p className="edit-details-empty">Оплата не внесена.</p>
@@ -448,7 +325,6 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
                   <th>Сумма</th>
                   <th>Способ</th>
                   <th>Назначение</th>
-                  <th>Действия</th>
                 </tr>
               </thead>
               <tbody>
@@ -458,22 +334,6 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
                     <td>{rub(payment.amount)}</td>
                     <td>{payment.payment_method}</td>
                     <td>{payment.purpose || '—'}</td>
-                    <td className="edit-details-actions">
-                      <button
-                        type="button"
-                        className="edit-details-action"
-                        onClick={() => setEditor({ kind: 'payment', mode: 'edit', oldKey: payment.payment_id, draft: paymentDraft(payment) })}
-                      >
-                        Изменить
-                      </button>
-                      <button
-                        type="button"
-                        className="edit-details-action edit-details-action--danger"
-                        onClick={() => remove('payment', payment.payment_id)}
-                      >
-                        Удалить
-                      </button>
-                    </td>
                   </tr>
                 ))}
               </tbody>

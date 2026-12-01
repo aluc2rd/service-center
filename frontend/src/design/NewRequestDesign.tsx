@@ -426,7 +426,7 @@ export default function NewRequestDesign({
             </section>
 
             {mode === 'edit' && order ? (
-              <OrderDetailsSection order={order} employees={employees} onChanged={onOrderChanged ?? (() => undefined)} />
+              <OrderDetailsSection order={order} onChanged={onOrderChanged ?? (() => undefined)} />
             ) : null}
 
             <div className="new-request-actions">

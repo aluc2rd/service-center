@@ -61,14 +61,6 @@ export interface PartPayload {
   installed_on: string;
 }
 
-export interface PaymentPayload {
-  employee_id: number;
-  amount: number;
-  payment_method: string;
-  purpose: string;
-  paid_at?: string | null;
-}
-
 export interface DeletePreview {
   id: number;
   number: number;
@@ -208,32 +200,6 @@ export const repairOrdersApi = {
 
   deletePart: async (id: number, partId: number): Promise<void> => {
     await apiClient.delete(`/repair-orders/${id}/parts/${partId}`);
-  },
-
-  addPayment: async (id: number, payload: PaymentPayload): Promise<RepairOrderDetail> => {
-    const { data } = await apiClient.post<{ data: RepairOrderDetail }>(
-      `/repair-orders/${id}/payments`,
-      payload,
-    );
-
-    return data.data;
-  },
-
-  updatePayment: async (
-    id: number,
-    paymentId: number,
-    payload: PaymentPayload,
-  ): Promise<RepairOrderDetail> => {
-    const { data } = await apiClient.patch<{ data: RepairOrderDetail }>(
-      `/repair-orders/${id}/payments/${paymentId}`,
-      payload,
-    );
-
-    return data.data;
-  },
-
-  deletePayment: async (id: number, paymentId: number): Promise<void> => {
-    await apiClient.delete(`/repair-orders/${id}/payments/${paymentId}`);
   },
 
   getDeletePreview: async (id: number): Promise<DeletePreview> => {
