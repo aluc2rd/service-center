@@ -2,6 +2,7 @@
 import './styles/fonts.css';
 import './styles/indexE8.css';
 import './styles/controls.css';
+import './styles/e8Controls.css';
 import { formatDate, formatDateOnly } from '../utils/formatters';
 
 const formatDateTime = (value) => formatDate(value).replace(',', '');
@@ -31,7 +32,24 @@ const STATUS_PALETTE = {
 };
 const paletteFor = (status) => STATUS_PALETTE[status?.id] ?? STATUS_PALETTE[1];
 
-export default function PaymentDesign({ orderNumber, order, loading, error, onSave }) {
+export default function PaymentDesign({
+  orderNumber,
+  order,
+  loading,
+  error,
+  employees = [] as any[],
+  employeeId = '',
+  amount = '0',
+  paymentMethod = 'карта',
+  purpose = 'окончательный расчёт',
+  saving = false,
+  formError = null as string | null,
+  onEmployeeChange,
+  onAmountChange,
+  onPaymentMethodChange,
+  onPurposeChange,
+  onSave,
+}) {
   const payments = order?.payments ?? [];
   const palette = paletteFor(order?.status);
   const total = worksPartsTotal(order);
@@ -193,6 +211,7 @@ export default function PaymentDesign({ orderNumber, order, loading, error, onSa
                   <span style={{ "--font-selector": "SW50ZXItU2VtaUJvbGQ=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "18px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "600", "--framer-text-color": "#262626" }} className="framer-text">Платёж</span>
                 </p>
               </div>
+              {formError ? <div className="e8-form-error" role="alert">{formError}</div> : null}
               <div className="framer-4u32qu" data-framer-name="Заявка">
                 <div className="framer-worurt" data-framer-name="Заявка" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                   <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
@@ -233,12 +252,18 @@ export default function PaymentDesign({ orderNumber, order, loading, error, onSa
                   </p>
                 </div>
                 <div className="framer-1lx9i8s" data-border="true" data-framer-name="Сотрудник, принявший оплату * — значение">
-                  <div className="framer-1eg7zwv" data-framer-name="Соколова Ирина" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
-                    <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
-                      <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{order?.accepted_employee.full_name ?? '—'}</span>
-                    </p>
-                  </div>
-                  <img className="framer-rjFuH framer-b1hhkx" data-framer-name="Chevron Down" src="/images/chevron-down-gray.svg" width="24" height="24" alt="Chevron Down" />
+                  <select
+                    className="e8-control"
+                    value={employeeId}
+                    onChange={(event) => onEmployeeChange?.(event.target.value)}
+                    disabled={saving}
+                    aria-label="Сотрудник, принявший оплату"
+                  >
+                    <option value="">Выберите сотрудника</option>
+                    {employees.map((employee) => (
+                      <option key={employee.id} value={employee.id}>{employee.full_name}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
               <div className="framer-1w24pcp" data-framer-name="Сумма, ₽ *">
@@ -248,11 +273,16 @@ export default function PaymentDesign({ orderNumber, order, loading, error, onSa
                   </p>
                 </div>
                 <div className="framer-nimz7t" data-border="true" data-framer-name="Сумма, ₽ * — значение">
-                  <div className="framer-1ip4urv" data-framer-name="3 750.00" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
-                    <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
-                      <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{rubAmount(rest)}</span>
-                    </p>
-                  </div>
+                  <input
+                    className="e8-control"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={amount}
+                    onChange={(event) => onAmountChange?.(event.target.value)}
+                    disabled={saving}
+                    aria-label="Сумма платежа"
+                  />
                 </div>
                 <div className="framer-b2xcw5" data-framer-name="подставлен остаток к оплате; сумму можно изменить" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                   <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "12px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#8C8C8C" }} className="framer-text">
@@ -267,12 +297,17 @@ export default function PaymentDesign({ orderNumber, order, loading, error, onSa
                   </p>
                 </div>
                 <div className="framer-1mfm1y7" data-border="true" data-framer-name="Способ оплаты * — значение">
-                  <div className="framer-1ctrwwl" data-framer-name="карта" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
-                    <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
-                      <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{last?.payment_method ?? 'карта'}</span>
-                    </p>
-                  </div>
-                  <img className="framer-rjFuH framer-j63pjh" data-framer-name="Chevron Down" src="/images/chevron-down-gray.svg" width="24" height="24" alt="Chevron Down" />
+                  <select
+                    className="e8-control"
+                    value={paymentMethod}
+                    onChange={(event) => onPaymentMethodChange?.(event.target.value)}
+                    disabled={saving}
+                    aria-label="Способ оплаты"
+                  >
+                    <option value="наличные">наличные</option>
+                    <option value="карта">карта</option>
+                    <option value="перевод">перевод</option>
+                  </select>
                 </div>
               </div>
               <div className="framer-a1nnh" data-framer-name="Назначение платежа *">
@@ -282,19 +317,33 @@ export default function PaymentDesign({ orderNumber, order, loading, error, onSa
                   </p>
                 </div>
                 <div className="framer-1zai1o" data-border="true" data-framer-name="Назначение платежа * — значение">
-                  <div className="framer-62v3qd" data-framer-name="окончательный расчёт" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
-                    <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
-                      <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{last?.purpose ?? 'окончательный расчёт'}</span>
-                    </p>
-                  </div>
-                  <img className="framer-rjFuH framer-ifaknk" data-framer-name="Chevron Down" src="/images/chevron-down-gray.svg" width="24" height="24" alt="Chevron Down" />
+                  <select
+                    className="e8-control"
+                    value={purpose}
+                    onChange={(event) => onPurposeChange?.(event.target.value)}
+                    disabled={saving}
+                    aria-label="Назначение платежа"
+                  >
+                    <option value="предоплата">предоплата</option>
+                    <option value="окончательный расчёт">окончательный расчёт</option>
+                  </select>
                 </div>
               </div>
               <div className="framer-18puq60" data-framer-name="Действия">
-                <div className="framer-15dp8ga repair-clickable" data-framer-name="Сохранить" role="button" tabIndex={0} onClick={onSave}>
+                <div
+                  className="framer-15dp8ga repair-clickable"
+                  data-framer-name="Сохранить"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    if (!saving) {
+                      onSave?.();
+                    }
+                  }}
+                >
                   <div className="framer-6d1rqw" data-framer-name="Сохранить" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                     <p className="framer-text framer-styles-preset-2ycckl" data-styles-preset="dF6yQQ7iG" dir="auto" style={{ "--framer-text-color": "#FFFFFF" }}>
-                      <span style={{ "--framer-text-color": "#FFFFFF" }} className="framer-text">Сохранить</span>
+                      <span style={{ "--framer-text-color": "#FFFFFF" }} className="framer-text">{saving ? 'Сохранение…' : 'Сохранить'}</span>
                     </p>
                   </div>
                 </div>
