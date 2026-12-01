@@ -220,18 +220,19 @@ class RepairOrderRepository extends BaseRepository
 
     /**
      * Шаг 5: перевод заявки в статус «Выдана» с issued_at = now().
+     * Название статуса передаётся параметром, а не склеивается с SQL.
      * Вызывается только внутри транзакции issueWithWork().
      */
-    public function markIssued(int $repairOrderId): int
+    public function markIssued(int $repairOrderId, string $statusName = 'Выдана'): int
     {
         return DB::update(
-            "UPDATE repair_order
+            'UPDATE repair_order
              SET request_status_id = (
-                     SELECT request_status_id FROM request_status WHERE name = 'Выдана'
+                     SELECT request_status_id FROM request_status WHERE name = ?
                  ),
                  issued_at = now()
-             WHERE repair_order_id = ?",
-            [$repairOrderId]
+             WHERE repair_order_id = ?',
+            [$statusName, $repairOrderId]
         );
     }
 
