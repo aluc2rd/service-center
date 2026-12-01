@@ -109,6 +109,24 @@ export default function NewRequestDesign({
     [devices],
   );
 
+  const employeeOptions = useMemo(
+    () => employees.map((employee) => ({
+      value: String(employee.id),
+      label: employee.full_name,
+      meta: employee.specialization,
+      searchText: `${employee.full_name} ${employee.specialization}`,
+    })),
+    [employees],
+  );
+
+  const assignedEmployeeOptions = useMemo(
+    () => [
+      { value: '', label: '— не назначен —', searchText: 'не назначен' },
+      ...employeeOptions,
+    ],
+    [employeeOptions],
+  );
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit();
@@ -281,16 +299,14 @@ export default function NewRequestDesign({
 
                 <label className={`new-request-field${errors.acceptedEmployeeId ? ' new-request-field--error' : ''}`}>
                   <span className="new-request-label">{required('Принявший сотрудник')}</span>
-                  <select
-                    className="new-request-control"
+                  <SearchableSelect
+                    options={employeeOptions}
                     value={values.acceptedEmployeeId}
-                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ acceptedEmployeeId: event.target.value })}
-                  >
-                    <option value="">Выберите сотрудника</option>
-                    {employees.map((employee) => (
-                      <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                    ))}
-                  </select>
+                    onChange={(acceptedEmployeeId) => onChange({ acceptedEmployeeId })}
+                    placeholder="Выберите сотрудника"
+                    searchPlaceholder="Начните вводить ФИО или специализацию"
+                    ariaLabel="Принявший сотрудник"
+                  />
                   {errorFor(errors, 'acceptedEmployeeId')}
                 </label>
               </div>
@@ -298,16 +314,14 @@ export default function NewRequestDesign({
               <div className="new-request-grid">
                 <label className="new-request-field">
                   <span className="new-request-label">Исполнитель</span>
-                  <select
-                    className="new-request-control"
+                  <SearchableSelect
+                    options={assignedEmployeeOptions}
                     value={values.assignedEmployeeId}
-                    onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ assignedEmployeeId: event.target.value })}
-                  >
-                    <option value="">— не назначен —</option>
-                    {employees.map((employee) => (
-                      <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                    ))}
-                  </select>
+                    onChange={(assignedEmployeeId) => onChange({ assignedEmployeeId })}
+                    placeholder="— не назначен —"
+                    searchPlaceholder="Начните вводить ФИО или специализацию"
+                    ariaLabel="Исполнитель"
+                  />
                 </label>
 
                 <label className="new-request-field">

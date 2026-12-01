@@ -635,7 +635,7 @@ export default function NewRequestPage() {
                         : deviceDraft.typeId ? 'Выберите модель' : 'Сначала выберите тип'}
                     </button>
                   )}
-                  <span className="new-request-combobox-chevron" aria-hidden="true">⌄</span>
+                  <span className="new-request-combobox-chevron" aria-hidden="true" />
 
                   {modelOpen ? (
                     <div className="new-request-combobox-menu" role="listbox">

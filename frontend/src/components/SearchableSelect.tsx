@@ -97,7 +97,7 @@ export default function SearchableSelect({
           }
         }}
       />
-      <span className="new-request-combobox-chevron" aria-hidden="true">⌄</span>
+      <span className="new-request-combobox-chevron" aria-hidden="true" />
 
       {open ? (
         <div className="new-request-combobox-menu" role="listbox" aria-label={ariaLabel}>
