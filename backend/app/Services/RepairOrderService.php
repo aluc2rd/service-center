@@ -65,6 +65,12 @@ class RepairOrderService
         return $this->orders->create($data);
     }
 
+    /** C3: обновление заявки; null означает, что строка уже удалена. */
+    public function update(int $repairOrderId, array $data): ?array
+    {
+        return $this->orders->update($repairOrderId, $data);
+    }
+
     /** @return array<string, mixed>|null */
     public function find(int $repairOrderId): ?array
     {

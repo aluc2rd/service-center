@@ -177,6 +177,47 @@ class RepairOrderRepository extends BaseRepository
         ];
     }
 
+    /**
+     * C3: UPDATE по первичному ключу. Возвращает null, если затронуто
+     * 0 строк (запись уже удалена); это не ошибка драйвера.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>|null
+     */
+    public function update(int $repairOrderId, array $data): ?array
+    {
+        $affected = DB::update(
+            'UPDATE repair_order
+             SET client_id = ?, device_id = ?, request_status_id = ?,
+                 accepted_employee_id = ?, assigned_employee_id = ?, primary_order_id = ?,
+                 submission_method = ?, claimed_defect = ?, intake_condition = ?,
+                 planned_ready_on = ?, diagnostics_result = ?, issued_at = ?, quality_rating = ?
+             WHERE repair_order_id = ?',
+            [
+                $data['client_id'],
+                $data['device_id'],
+                $data['request_status_id'],
+                $data['accepted_employee_id'],
+                $data['assigned_employee_id'] ?? null,
+                $data['primary_order_id'] ?? null,
+                $data['submission_method'],
+                $data['claimed_defect'],
+                $data['intake_condition'] ?? null,
+                $data['planned_ready_on'] ?? null,
+                $data['diagnostics_result'] ?? null,
+                $data['issued_at'] ?? null,
+                $data['quality_rating'] ?? null,
+                $repairOrderId,
+            ]
+        );
+
+        if ($affected === 0) {
+            return null;
+        }
+
+        return $this->find($repairOrderId);
+    }
+
     public function find(int $repairOrderId): ?array
     {
         $from = $this->from();

@@ -146,6 +146,18 @@
   resize: vertical;
 }
 
+#main .new-request-loading {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: #8c8c8c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 #main .new-request-hint {
   color: #8c8c8c;
   font-size: 12px;

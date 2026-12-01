@@ -137,6 +137,19 @@
   color: #cf1322;
 }
 
+.repair-notice {
+  margin: 0 auto 12px;
+  padding: 8px 12px;
+  border: 1px solid #91caff;
+  border-radius: 6px;
+  background: #e6f4ff;
+  color: #0958d9;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* Только что созданная заявка: подсветка строки после возврата из формы. */
 .repair-row--new {
   background-color: #e6f4ff !important;

@@ -23,10 +23,14 @@ const initialValues: NewRequestValues = {
   statusId: '',
   acceptedEmployeeId: '',
   assignedEmployeeId: '',
+  primaryOrderId: '',
   submissionMethod: '',
   claimedDefect: '',
   intakeCondition: '',
   plannedReadyOn: '',
+  diagnosticsResult: '',
+  issuedAt: '',
+  qualityRating: '',
 };
 
 interface ClientDraft {
@@ -380,6 +384,7 @@ export default function NewRequestPage() {
   return (
     <>
       <NewRequestDesign
+        mode="create"
         values={values}
         errors={errors}
         submitError={submitError}

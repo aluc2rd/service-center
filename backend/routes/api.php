@@ -36,3 +36,6 @@ Route::get('/work-types', [WorkTypeController::class, 'index']);
 
 // C2: добавление заявки
 Route::post('/repair-orders', [RepairOrderController::class, 'store']);
+
+// C3: редактирование заявки
+Route::patch('/repair-orders/{id}', [RepairOrderController::class, 'update'])->whereNumber('id');

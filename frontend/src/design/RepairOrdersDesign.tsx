@@ -36,6 +36,8 @@ interface Props {
   onCreateOrder?: () => void;
   /** Заявка, которую нужно подсветить после создания. */
   highlightedOrderId?: number | null;
+  /** Сообщение после создания/редактирования/удаления. */
+  notice?: string | null;
   /** Карандаш в строке: открыть редактирование заявки. */
   onEditOrder?: (id: number) => void;
   /** Рубль в строке: открыть окно оплаты по заявке. */
@@ -346,6 +348,7 @@ export default function RepairOrdersDesign({
   onOpenStatistics,
   onCreateOrder,
   highlightedOrderId,
+  notice,
   onEditOrder,
   onPayOrder,
 }: Props) {
@@ -575,6 +578,11 @@ export default function RepairOrdersDesign({
               </p>
             </div>
           </div>
+          {notice ? (
+            <div className="repair-notice" role="status" aria-live="polite">
+              {notice}
+            </div>
+          ) : null}
           <div className="framer-o6ty2c" data-framer-name="Таблица заявок" aria-busy={loading}>
             <div className="framer-1hp80mn" data-border="true" data-framer-name="Заголовки столбцов">
               <div className="framer-1rlhotm repair-sortable" data-framer-name="№ заявки" {...headerSortProps('repair_order_id', '№ заявки', 'desc')}>

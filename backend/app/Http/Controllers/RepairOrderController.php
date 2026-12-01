@@ -66,6 +66,49 @@ class RepairOrderController extends Controller
         return response()->json(['data' => $this->service->create($data)], 201);
     }
 
+    /** PATCH /api/repair-orders/{id} — C3: редактирование заявки. */
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $activeEmployee = Rule::exists('employee', 'employee_id')
+            ->where(fn ($query) => $query->where('is_active', true));
+
+        $data = $request->validate([
+            'client_id' => ['required', 'integer', 'exists:client,client_id'],
+            'device_id' => ['required', 'integer', 'exists:device,device_id'],
+            'request_status_id' => ['required', 'integer', 'exists:request_status,request_status_id'],
+            'accepted_employee_id' => ['required', 'integer', $activeEmployee],
+            'assigned_employee_id' => ['nullable', 'integer', $activeEmployee],
+            'primary_order_id' => ['nullable', 'integer', 'exists:repair_order,repair_order_id'],
+            'submission_method' => ['required', 'string', Rule::in(RepairOrderService::SUBMISSION_METHODS)],
+            'claimed_defect' => ['required', 'string', 'min:30', 'max:4000'],
+            'intake_condition' => ['nullable', 'string', 'max:2000'],
+            'diagnostics_result' => ['nullable', 'string', 'max:4000'],
+            'planned_ready_on' => ['nullable', 'date_format:Y-m-d'],
+            'issued_at' => ['nullable', 'date'],
+            'quality_rating' => ['nullable', 'integer', 'between:1,5'],
+        ], [
+            'client_id.required' => 'Выберите клиента.',
+            'device_id.required' => 'Выберите устройство.',
+            'request_status_id.required' => 'Выберите статус заявки.',
+            'accepted_employee_id.required' => 'Выберите принявшего сотрудника.',
+            'submission_method.required' => 'Выберите способ подачи заявки.',
+            'claimed_defect.min' => 'Описание неисправности должно содержать не менее 30 символов.',
+            'planned_ready_on.date_format' => 'Плановая дата должна быть в формате ГГГГ-ММ-ДД.',
+            'quality_rating.between' => 'Оценка качества должна быть от 1 до 5.',
+        ]);
+
+        $updated = $this->service->update($id, $data);
+
+        if ($updated === null) {
+            return response()->json([
+                'error' => 'Запись уже удалена. Список будет обновлён.',
+                'code' => 'repair_order_deleted',
+            ], 404);
+        }
+
+        return response()->json(['data' => $updated]);
+    }
+
     /** GET /api/repair-orders/{id} — карточка заявки. */
     public function show(int $id): JsonResponse
     {

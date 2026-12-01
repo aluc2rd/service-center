@@ -36,7 +36,11 @@ const resolveErrorMessage = (error: unknown): string => {
 export default function RepairOrdersPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const createdId = (location.state as { createdId?: number } | null)?.createdId ?? null;
+  const locationState = location.state as
+    | { createdId?: number; highlightedId?: number; notice?: string }
+    | null;
+  const createdId = locationState?.createdId ?? null;
+  const highlightedFromState = createdId ?? locationState?.highlightedId ?? null;
   const [rows, setRows] = useState<RepairOrderListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -44,19 +48,29 @@ export default function RepairOrdersPage() {
   const [filters, setFilters] = useState<RepairOrderFilters>(createDefaultFilters);
   const [statuses, setStatuses] = useState<DictionaryItem[]>([]);
   const [deviceTypes, setDeviceTypes] = useState<DictionaryItem[]>([]);
-  const [highlightedId, setHighlightedId] = useState<number | null>(createdId);
+  const [highlightedId, setHighlightedId] = useState<number | null>(highlightedFromState);
+  const [notice, setNotice] = useState<string | null>(locationState?.notice ?? null);
 
-  // После C2 подсвечиваем созданную строку и прокручиваем список к ней.
+  // После C2/C3 подсвечиваем созданную/изменённую строку.
   useEffect(() => {
-    if (createdId === null) {
+    if (highlightedFromState === null) {
       return;
     }
 
-    setHighlightedId(createdId);
+    setHighlightedId(highlightedFromState);
     const timer = window.setTimeout(() => setHighlightedId(null), 6000);
 
     return () => window.clearTimeout(timer);
-  }, [createdId]);
+  }, [highlightedFromState]);
+
+  useEffect(() => {
+    if (!notice) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => setNotice(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   useEffect(() => {
     if (highlightedId === null) {
@@ -171,6 +185,7 @@ export default function RepairOrdersPage() {
       onOpenStatistics={() => navigate('/statistics')}
       onCreateOrder={() => navigate('/repair-orders/new')}
       highlightedOrderId={highlightedId}
+      notice={notice}
       onEditOrder={(id) => navigate(`/repair-orders/${id}/edit`)}
       onPayOrder={(id) => navigate(`/repair-orders/${id}/payment`)}
     />

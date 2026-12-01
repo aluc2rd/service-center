@@ -14,15 +14,22 @@ export interface NewRequestValues {
   statusId: string;
   acceptedEmployeeId: string;
   assignedEmployeeId: string;
+  primaryOrderId: string;
   submissionMethod: string;
   claimedDefect: string;
   intakeCondition: string;
   plannedReadyOn: string;
+  diagnosticsResult: string;
+  issuedAt: string;
+  qualityRating: string;
 }
 
 export type NewRequestErrors = Partial<Record<keyof NewRequestValues, string>>;
 
 interface Props {
+  mode?: 'create' | 'edit';
+  orderNumber?: number;
+  showCreateLinks?: boolean;
   values: NewRequestValues;
   errors: NewRequestErrors;
   submitError: string | null;
@@ -51,6 +58,9 @@ const errorFor = (errors: NewRequestErrors, key: keyof NewRequestValues) =>
   errors[key] ? <span className="new-request-error">{errors[key]}</span> : null;
 
 export default function NewRequestDesign({
+  mode = 'create',
+  orderNumber,
+  showCreateLinks = true,
   values,
   errors,
   submitError,
@@ -108,8 +118,12 @@ export default function NewRequestDesign({
           </button>
 
           <div className="new-request-heading">
-            <h1>Новая заявка на ремонт</h1>
-            <p>Номер заявки присваивается автоматически после сохранения</p>
+            <h1>{mode === 'edit' ? `Заявка № ${orderNumber ?? '—'} — редактирование` : 'Новая заявка на ремонт'}</h1>
+            <p>
+              {mode === 'edit'
+                ? 'Данные загружены отдельным запросом «одна запись по ключу»'
+                : 'Номер заявки присваивается автоматически после сохранения'}
+            </p>
           </div>
 
           <form className="new-request-card" onSubmit={handleSubmit} noValidate>
@@ -151,16 +165,20 @@ export default function NewRequestDesign({
                     ))}
                   </select>
                   {errorFor(errors, 'deviceId')}
-                  <button type="button" className="new-request-link" onClick={onOpenDeviceModal}>
-                    + Добавить устройство
-                  </button>
+                  {showCreateLinks ? (
+                    <button type="button" className="new-request-link" onClick={onOpenDeviceModal}>
+                      + Добавить устройство
+                    </button>
+                  ) : null}
                 </div>
               </div>
 
               <div className="new-request-client-line">
-                <button type="button" className="new-request-link" onClick={onOpenClientModal}>
-                  + Зарегистрировать нового клиента
-                </button>
+                {showCreateLinks ? (
+                  <button type="button" className="new-request-link" onClick={onOpenClientModal}>
+                    + Зарегистрировать нового клиента
+                  </button>
+                ) : null}
                 {selectedClient ? (
                   <span className="new-request-hint">
                     {selectedClient.phone}, {selectedClient.city}
@@ -282,9 +300,56 @@ export default function NewRequestDesign({
                 </label>
               </div>
 
+              {mode === 'edit' ? (
+                <>
+                  <label className={`new-request-field${errors.diagnosticsResult ? ' new-request-field--error' : ''}`}>
+                    <span className="new-request-label">Результаты диагностики</span>
+                    <textarea
+                      className="new-request-control new-request-textarea"
+                      value={values.diagnosticsResult}
+                      onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange({ diagnosticsResult: event.target.value })}
+                      placeholder="Необязательно: результаты диагностики"
+                      rows={3}
+                    />
+                    {errorFor(errors, 'diagnosticsResult')}
+                  </label>
+
+                  <div className="new-request-grid">
+                    <label className={`new-request-field${errors.issuedAt ? ' new-request-field--error' : ''}`}>
+                      <span className="new-request-label">Дата и время выдачи</span>
+                      <input
+                        type="datetime-local"
+                        className="new-request-control"
+                        value={values.issuedAt}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => onChange({ issuedAt: event.target.value })}
+                      />
+                      {errorFor(errors, 'issuedAt')}
+                    </label>
+
+                    <label className={`new-request-field${errors.qualityRating ? ' new-request-field--error' : ''}`}>
+                      <span className="new-request-label">Оценка качества</span>
+                      <select
+                        className="new-request-control"
+                        value={values.qualityRating}
+                        onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ qualityRating: event.target.value })}
+                      >
+                        <option value="">Не оценена</option>
+                        <option value="1">1 — очень плохо</option>
+                        <option value="2">2 — плохо</option>
+                        <option value="3">3 — удовлетворительно</option>
+                        <option value="4">4 — хорошо</option>
+                        <option value="5">5 — отлично</option>
+                      </select>
+                      {errorFor(errors, 'qualityRating')}
+                    </label>
+                  </div>
+                </>
+              ) : null}
+
               <p className="new-request-note">
-                Суррогатный номер заявки не вводится: его присвоит база. Дата приёмки и дата выдачи по умолчанию
-                берутся из DEFAULT; поле выдачи здесь не заполняется.
+                {mode === 'edit'
+                  ? 'Изменения сохраняются коротким UPDATE по номеру заявки; номер и дата приёмки не меняются.'
+                  : 'Суррогатный номер заявки не вводится: его присвоит база. Дата приёмки и дата выдачи по умолчанию берутся из DEFAULT; поле выдачи здесь не заполняется.'}
               </p>
             </section>
 

@@ -37,6 +37,12 @@ export interface CreateRepairOrderPayload {
   planned_ready_on?: string | null;
 }
 
+export interface UpdateRepairOrderPayload extends CreateRepairOrderPayload {
+  diagnostics_result?: string | null;
+  issued_at?: string | null;
+  quality_rating?: number | null;
+}
+
 const clean = (filters: RepairOrderFilters): RepairOrderFilters => {
   const result: RepairOrderFilters = {};
 
@@ -94,6 +100,18 @@ export const repairOrdersApi = {
     const { data } = await apiClient.post<{
       data: { id: number; number: number; received_at: string };
     }>('/repair-orders', payload);
+
+    return data.data;
+  },
+
+  update: async (
+    id: number,
+    payload: UpdateRepairOrderPayload,
+  ): Promise<RepairOrderDetail> => {
+    const { data } = await apiClient.patch<{ data: RepairOrderDetail }>(
+      `/repair-orders/${id}`,
+      payload,
+    );
 
     return data.data;
   },

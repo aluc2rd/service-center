@@ -99,6 +99,7 @@ API: http://127.0.0.1:8000/api/health
 | GET | `/api/health` | проверка соединения |
 | GET | `/api/repair-orders` | список с фильтрами и пагинацией |
 | POST | `/api/repair-orders` | C2: создание заявки, `INSERT ... RETURNING` |
+| PATCH | `/api/repair-orders/{id}` | C3: редактирование, `UPDATE ... WHERE repair_order_id` |
 | GET | `/api/repair-orders/{id}` | карточка заявки |
 | GET | `/api/repair-orders/stats` | статистика |
 | GET | `/api/clients` | клиенты для выбора |
