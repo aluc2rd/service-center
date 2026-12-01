@@ -18,7 +18,7 @@ class ClientController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'email' => ['required', 'email:rfc', 'max:255', 'unique:client,email'],
+            'email' => ['required', 'email:rfc', 'max:255'],
             'last_name' => ['required', 'string', 'max:100'],
             'first_name' => ['required', 'string', 'max:100'],
             'middle_name' => ['nullable', 'string', 'max:100'],
