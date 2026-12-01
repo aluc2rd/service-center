@@ -468,6 +468,7 @@ export default function NewRequestPage() {
                   className="new-request-control"
                   value={clientDraft.last_name}
                   onChange={(event) => setClientDraft((p) => ({ ...p, last_name: event.target.value }))}
+                  placeholder="Петров"
                 />
                 {errorText(clientErrors, 'last_name')}
               </label>
@@ -478,6 +479,7 @@ export default function NewRequestPage() {
                   className="new-request-control"
                   value={clientDraft.first_name}
                   onChange={(event) => setClientDraft((p) => ({ ...p, first_name: event.target.value }))}
+                  placeholder="Петр"
                 />
                 {errorText(clientErrors, 'first_name')}
               </label>
@@ -488,6 +490,7 @@ export default function NewRequestPage() {
                   className="new-request-control"
                   value={clientDraft.middle_name}
                   onChange={(event) => setClientDraft((p) => ({ ...p, middle_name: event.target.value }))}
+                  placeholder="Петрович"
                 />
               </label>
 
