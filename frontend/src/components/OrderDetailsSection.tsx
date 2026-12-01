@@ -198,7 +198,7 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                       draft: {
                         ...editor.draft,
                         work_type_id: event.target.value,
-                        price_at_work: workType?.price ?? editor.draft.price_at_work,
+                        price_at_work: workType ? workType.price : '0',
                         actual_hours: workType?.norm_hours ?? editor.draft.actual_hours,
                       },
                     });
@@ -371,7 +371,7 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                       draft: {
                         ...editor.draft,
                         part_id: event.target.value,
-                        price_at_install: part?.price ?? editor.draft.price_at_install,
+                        price_at_install: part ? part.price : '0',
                       },
                     });
                   }}
