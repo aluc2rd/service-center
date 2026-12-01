@@ -526,24 +526,29 @@ class RepairOrderRepository extends BaseRepository
      */
     public function stats(?string $receivedFrom, ?string $receivedTo): array
     {
-        $conditions = [];
+        $periodConditions = [];
         $bindings = [];
 
         if ($receivedFrom !== null && $receivedFrom !== '') {
-            $conditions[] = 'ro.received_at >= (?::date)::timestamptz';
+            $periodConditions[] = 'ot.received_at >= (?::date)::timestamptz';
             $bindings[] = $receivedFrom;
         }
 
         if ($receivedTo !== null && $receivedTo !== '') {
-            $conditions[] = "ro.received_at < ((?::date) + INTERVAL '1 day')::timestamptz";
+            $periodConditions[] = "ot.received_at < ((?::date) + INTERVAL '1 day')::timestamptz";
             $bindings[] = $receivedTo;
         }
 
-        $where = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
+        $periodWhere = $periodConditions === [] ? '' : 'WHERE ' . implode(' AND ', $periodConditions);
+        $periodJoin = $periodConditions === [] ? '' : ' AND ' . implode(' AND ', $periodConditions);
 
+        // CTE хранит по одной строке на заявку; период применяется в totals
+        // через WHERE, а в разрезе типов — в ON LEFT JOIN, чтобы типы без
+        // заявок остались в отчёте с нулями.
         $cte = <<<SQL
             WITH order_totals AS (
                 SELECT ro.repair_order_id,
+                       ro.received_at,
                        dt.device_type_id,
                        dt.name AS device_type_name,
                        COALESCE(SUM(pay.amount), 0) AS amount
@@ -552,33 +557,36 @@ class RepairOrderRepository extends BaseRepository
                 JOIN device_model dm  ON dm.device_model_id = d.device_model_id
                 JOIN device_type dt   ON dt.device_type_id = dm.device_type_id
                 LEFT JOIN payment pay ON pay.repair_order_id = ro.repair_order_id
-                {$where}
-                GROUP BY ro.repair_order_id, dt.device_type_id, dt.name
+                GROUP BY ro.repair_order_id, ro.received_at, dt.device_type_id, dt.name
             )
             SQL;
 
-        $totalsSql = $cte . <<<'SQL'
+        $totalsSql = $cte . <<<SQL
 
             SELECT COUNT(*) AS orders_count,
-                   COALESCE(SUM(amount), 0) AS revenue,
-                   COALESCE(ROUND(AVG(amount), 2), 0) AS average_amount,
-                   COALESCE(MIN(amount), 0) AS min_amount,
-                   COALESCE(MAX(amount), 0) AS max_amount
-            FROM order_totals
+                   COALESCE(SUM(ot.amount), 0) AS revenue,
+                   COALESCE(ROUND(AVG(ot.amount), 2), 0) AS average_amount,
+                   COALESCE(MIN(ot.amount), 0) AS min_amount,
+                   COALESCE(MAX(ot.amount), 0) AS max_amount
+            FROM order_totals ot
+            {$periodWhere}
             SQL;
 
-        $byTypeSql = $cte . <<<'SQL'
+        $byTypeSql = $cte . <<<SQL
 
-            SELECT device_type_id,
-                   device_type_name,
-                   COUNT(*) AS orders_count,
-                   COALESCE(SUM(amount), 0) AS revenue,
-                   COALESCE(ROUND(AVG(amount), 2), 0) AS average_amount,
-                   COALESCE(MIN(amount), 0) AS min_amount,
-                   COALESCE(MAX(amount), 0) AS max_amount
-            FROM order_totals
-            GROUP BY device_type_id, device_type_name
-            ORDER BY revenue DESC, device_type_name
+            SELECT dt.device_type_id,
+                   dt.name AS device_type_name,
+                   COUNT(ot.repair_order_id) AS orders_count,
+                   COALESCE(SUM(ot.amount), 0) AS revenue,
+                   COALESCE(ROUND(AVG(ot.amount), 2), 0) AS average_amount,
+                   COALESCE(MIN(ot.amount), 0) AS min_amount,
+                   COALESCE(MAX(ot.amount), 0) AS max_amount
+            FROM device_type dt
+            LEFT JOIN order_totals ot
+                   ON ot.device_type_id = dt.device_type_id
+                   {$periodJoin}
+            GROUP BY dt.device_type_id, dt.name
+            ORDER BY revenue DESC, dt.name
             SQL;
 
         $totals = DB::selectOne($totalsSql, $bindings);
