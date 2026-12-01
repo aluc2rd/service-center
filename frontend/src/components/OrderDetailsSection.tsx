@@ -8,7 +8,7 @@ import type {
   RepairOrderDetail,
   WorkTypeItem,
 } from '../api/types';
-import { formatDate, formatDateOnly } from '../utils/formatters';
+import { formatDateOnly } from '../utils/formatters';
 import '../design/styles/editDetails.css';
 
 interface Props {
@@ -90,7 +90,6 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
 
   const totals = order.totals ?? { works_total: '0', parts_total: '0', paid_total: '0' };
   const total = Number(totals.works_total) + Number(totals.parts_total);
-  const due = total - Number(totals.paid_total);
 
   const save = async () => {
     if (!editor || saving) {
@@ -316,40 +315,6 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
 
       <div className="edit-details-block">
         <div className="edit-details-heading">
-          <h3>Оплата</h3>
-          <span>{rub(totals.paid_total)}</span>
-        </div>
-
-        {order.payments.length === 0 ? (
-          <p className="edit-details-empty">Оплата не внесена.</p>
-        ) : (
-          <div className="edit-details-table-wrap">
-            <table className="edit-details-table">
-              <thead>
-                <tr>
-                  <th>Дата</th>
-                  <th>Сумма</th>
-                  <th>Способ</th>
-                  <th>Назначение</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.payments.map((payment) => (
-                  <tr key={payment.payment_id}>
-                    <td>{formatDate(payment.paid_at)}</td>
-                    <td>{rub(payment.amount)}</td>
-                    <td>{payment.payment_method}</td>
-                    <td>{payment.purpose || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      <div className="edit-details-block">
-        <div className="edit-details-heading">
           <h3>Установленные запчасти</h3>
           <div className="edit-details-heading-actions">
             <span>{rub(totals.parts_total)}</span>
@@ -490,8 +455,6 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
         <span>Работы: {rub(totals.works_total)}</span>
         <span>Запчасти: {rub(totals.parts_total)}</span>
         <strong>Итого по заявке: {rub(total)}</strong>
-        <span>Оплачено: {rub(totals.paid_total)}</span>
-        <span>К оплате: {rub(due)}</span>
       </div>
     </section>
   );
