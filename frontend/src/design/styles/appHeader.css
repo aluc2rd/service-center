@@ -33,10 +33,17 @@
 
 #main .app-header__brand-name {
   color: #262626;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 30px;
+  letter-spacing: -0.4px;
   white-space: nowrap;
+}
+
+#main .app-header__logo img {
+  display: block;
+  width: 19px;
+  height: 19px;
 }
 
 #main .app-header__nav {
@@ -58,8 +65,9 @@
   color: #595959;
   font: inherit;
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: -0.28px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -97,34 +105,36 @@
 
 #main .app-header__bell {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 19px;
+  height: 19px;
 }
 
 #main .app-header__avatar {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: #1677ff;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
+  background: #e6f4ff;
+  color: #1677ff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: -0.24px;
 }
 
 #main .app-header__user-name {
   color: #262626;
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: -0.28px;
   white-space: nowrap;
 }
 
 #main .app-header__chevron {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 16px;
+  height: 16px;
 }

@@ -385,7 +385,7 @@ export default function RepairOrdersDesign({
         <header className="app-header" data-framer-name="Верхняя панель">
           <div className="app-header__brand">
             <div className="app-header__logo">
-              <img src="/images/wrench-white.svg" width="24" height="24" alt="" aria-hidden="true" />
+              <img src="/images/wrench-white.svg" width="19" height="19" alt="" aria-hidden="true" />
             </div>
             <span className="app-header__brand-name">СервисЦентр</span>
           </div>
@@ -408,10 +408,10 @@ export default function RepairOrdersDesign({
           </nav>
 
           <div className="app-header__user" aria-label="Пользователь">
-            <img className="app-header__bell" src="/images/bell-darkgray.svg" width="24" height="24" alt="" aria-hidden="true" />
+            <img className="app-header__bell" src="/images/bell-darkgray.svg" width="19" height="19" alt="" aria-hidden="true" />
             <span className="app-header__avatar" aria-hidden="true">ИС</span>
             <span className="app-header__user-name">Соколова И.</span>
-            <img className="app-header__chevron" src="/images/chevron-down-gray.svg" width="24" height="24" alt="" aria-hidden="true" />
+            <img className="app-header__chevron" src="/images/chevron-down-gray.svg" width="16" height="16" alt="" aria-hidden="true" />
           </div>
         </header>
 
