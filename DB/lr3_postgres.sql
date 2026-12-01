@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 3tBtwfaxjVnm21jCFqxYaqWTbhEI3q6iifwdLKXG1rj0f0yz33n857qg5KZc8iW
+\restrict wdkcawJ0aGDRB1q3N5H1mrDQ33RwMvs8xnCIO9ntSIgOdKpywdlqxfHLnpRkDli
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -19,69 +19,12 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
-ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_request_status_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_primary_order_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_device_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_client_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_assigned_employee_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_accepted_employee_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.performed_work DROP CONSTRAINT IF EXISTS performed_work_work_type_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.performed_work DROP CONSTRAINT IF EXISTS performed_work_repair_order_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.payment DROP CONSTRAINT IF EXISTS payment_repair_order_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.payment DROP CONSTRAINT IF EXISTS payment_employee_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.installed_part DROP CONSTRAINT IF EXISTS installed_part_repair_order_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.installed_part DROP CONSTRAINT IF EXISTS installed_part_part_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.device_model DROP CONSTRAINT IF EXISTS device_model_device_type_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.device DROP CONSTRAINT IF EXISTS device_device_model_id_fkey;
-DROP INDEX IF EXISTS public.repair_order_request_status_id_idx;
-DROP INDEX IF EXISTS public.repair_order_primary_order_id_idx;
-DROP INDEX IF EXISTS public.repair_order_device_id_idx;
-DROP INDEX IF EXISTS public.repair_order_client_id_idx;
-DROP INDEX IF EXISTS public.repair_order_assigned_employee_id_idx;
-DROP INDEX IF EXISTS public.repair_order_accepted_employee_id_idx;
-DROP INDEX IF EXISTS public.performed_work_work_type_id_idx;
-DROP INDEX IF EXISTS public.payment_repair_order_id_idx;
-DROP INDEX IF EXISTS public.payment_employee_id_idx;
-DROP INDEX IF EXISTS public.installed_part_part_id_idx;
-DROP INDEX IF EXISTS public.device_model_device_type_id_idx;
-DROP INDEX IF EXISTS public.device_device_model_id_idx;
-ALTER TABLE IF EXISTS ONLY public.work_type DROP CONSTRAINT IF EXISTS work_type_pkey;
-ALTER TABLE IF EXISTS ONLY public.work_type DROP CONSTRAINT IF EXISTS work_type_name_key;
-ALTER TABLE IF EXISTS ONLY public.request_status DROP CONSTRAINT IF EXISTS request_status_pkey;
-ALTER TABLE IF EXISTS ONLY public.request_status DROP CONSTRAINT IF EXISTS request_status_name_key;
-ALTER TABLE IF EXISTS ONLY public.repair_order DROP CONSTRAINT IF EXISTS repair_order_pkey;
-ALTER TABLE IF EXISTS ONLY public.performed_work DROP CONSTRAINT IF EXISTS performed_work_pkey;
-ALTER TABLE IF EXISTS ONLY public.payment DROP CONSTRAINT IF EXISTS payment_pkey;
-ALTER TABLE IF EXISTS ONLY public.part DROP CONSTRAINT IF EXISTS part_pkey;
-ALTER TABLE IF EXISTS ONLY public.part DROP CONSTRAINT IF EXISTS part_article_key;
-ALTER TABLE IF EXISTS ONLY public.installed_part DROP CONSTRAINT IF EXISTS installed_part_pkey;
-ALTER TABLE IF EXISTS ONLY public.employee DROP CONSTRAINT IF EXISTS employee_tab_number_key;
-ALTER TABLE IF EXISTS ONLY public.employee DROP CONSTRAINT IF EXISTS employee_pkey;
-ALTER TABLE IF EXISTS ONLY public.device_type DROP CONSTRAINT IF EXISTS device_type_pkey;
-ALTER TABLE IF EXISTS ONLY public.device_type DROP CONSTRAINT IF EXISTS device_type_name_key;
-ALTER TABLE IF EXISTS ONLY public.device DROP CONSTRAINT IF EXISTS device_serial_number_key;
-ALTER TABLE IF EXISTS ONLY public.device DROP CONSTRAINT IF EXISTS device_pkey;
-ALTER TABLE IF EXISTS ONLY public.device_model DROP CONSTRAINT IF EXISTS device_model_pkey;
-ALTER TABLE IF EXISTS ONLY public.client DROP CONSTRAINT IF EXISTS client_pkey;
-ALTER TABLE IF EXISTS ONLY public.client DROP CONSTRAINT IF EXISTS client_email_key;
-DROP TABLE IF EXISTS public.work_type;
-DROP TABLE IF EXISTS public.request_status;
-DROP TABLE IF EXISTS public.repair_order;
-DROP TABLE IF EXISTS public.performed_work;
-DROP TABLE IF EXISTS public.payment;
-DROP TABLE IF EXISTS public.part;
-DROP TABLE IF EXISTS public.installed_part;
-DROP TABLE IF EXISTS public.employee;
-DROP TABLE IF EXISTS public.device_type;
-DROP TABLE IF EXISTS public.device_model;
-DROP TABLE IF EXISTS public.device;
-DROP TABLE IF EXISTS public.client;
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
 --
--- Name: client; Type: TABLE; Schema: public; Owner: -
+-- Name: client; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.client (
@@ -97,71 +40,73 @@ CREATE TABLE public.client (
 );
 
 
+ALTER TABLE public.client OWNER TO postgres;
+
 --
--- Name: TABLE client; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE client; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.client IS 'Клиент';
 
 
 --
--- Name: COLUMN client.client_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN client.client_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.client.client_id IS 'ID клиента';
 
 
 --
--- Name: COLUMN client.email; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN client.email; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.client.email IS 'Электронная почта (уникальная, логин кабинета)';
 
 
 --
--- Name: COLUMN client.last_name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN client.last_name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.client.last_name IS 'Фамилия';
 
 
 --
--- Name: COLUMN client.first_name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN client.first_name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.client.first_name IS 'Имя';
 
 
 --
--- Name: COLUMN client.middle_name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN client.middle_name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.client.middle_name IS 'Отчество';
 
 
 --
--- Name: COLUMN client.phone; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN client.phone; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.client.phone IS 'Телефон в формате +7XXXXXXXXXX';
 
 
 --
--- Name: COLUMN client.registered_at; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN client.registered_at; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.client.registered_at IS 'Дата и время регистрации';
 
 
 --
--- Name: COLUMN client.city; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN client.city; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.client.city IS 'Город';
 
 
 --
--- Name: client_client_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: client_client_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.client ALTER COLUMN client_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -175,7 +120,7 @@ ALTER TABLE public.client ALTER COLUMN client_id ADD GENERATED ALWAYS AS IDENTIT
 
 
 --
--- Name: device; Type: TABLE; Schema: public; Owner: -
+-- Name: device; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.device (
@@ -188,50 +133,52 @@ CREATE TABLE public.device (
 );
 
 
+ALTER TABLE public.device OWNER TO postgres;
+
 --
--- Name: TABLE device; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE device; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.device IS 'Устройство';
 
 
 --
--- Name: COLUMN device.device_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device.device_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device.device_id IS 'ID устройства';
 
 
 --
--- Name: COLUMN device.serial_number; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device.serial_number; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device.serial_number IS 'Серийный номер (NULL — номер не читается)';
 
 
 --
--- Name: COLUMN device.device_model_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device.device_model_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device.device_model_id IS 'Код модели';
 
 
 --
--- Name: COLUMN device.produced_year; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device.produced_year; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device.produced_year IS 'Год выпуска';
 
 
 --
--- Name: COLUMN device.note; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device.note; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device.note IS 'Примечание';
 
 
 --
--- Name: device_device_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: device_device_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.device ALTER COLUMN device_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -245,7 +192,7 @@ ALTER TABLE public.device ALTER COLUMN device_id ADD GENERATED ALWAYS AS IDENTIT
 
 
 --
--- Name: device_model; Type: TABLE; Schema: public; Owner: -
+-- Name: device_model; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.device_model (
@@ -258,50 +205,52 @@ CREATE TABLE public.device_model (
 );
 
 
+ALTER TABLE public.device_model OWNER TO postgres;
+
 --
--- Name: TABLE device_model; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE device_model; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.device_model IS 'Модель устройства (справочник)';
 
 
 --
--- Name: COLUMN device_model.device_model_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device_model.device_model_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device_model.device_model_id IS 'Код модели';
 
 
 --
--- Name: COLUMN device_model.device_type_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device_model.device_type_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device_model.device_type_id IS 'Код типа';
 
 
 --
--- Name: COLUMN device_model.name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device_model.name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device_model.name IS 'Наименование модели';
 
 
 --
--- Name: COLUMN device_model.manufacturer; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device_model.manufacturer; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device_model.manufacturer IS 'Производитель';
 
 
 --
--- Name: COLUMN device_model.released_year; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device_model.released_year; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device_model.released_year IS 'Год начала выпуска';
 
 
 --
--- Name: device_model_device_model_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: device_model_device_model_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.device_model ALTER COLUMN device_model_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -315,7 +264,7 @@ ALTER TABLE public.device_model ALTER COLUMN device_model_id ADD GENERATED ALWAY
 
 
 --
--- Name: device_type; Type: TABLE; Schema: public; Owner: -
+-- Name: device_type; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.device_type (
@@ -324,29 +273,31 @@ CREATE TABLE public.device_type (
 );
 
 
+ALTER TABLE public.device_type OWNER TO postgres;
+
 --
--- Name: TABLE device_type; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE device_type; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.device_type IS 'Тип устройства (справочник)';
 
 
 --
--- Name: COLUMN device_type.device_type_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device_type.device_type_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device_type.device_type_id IS 'Код типа';
 
 
 --
--- Name: COLUMN device_type.name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN device_type.name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.device_type.name IS 'Наименование типа';
 
 
 --
--- Name: device_type_device_type_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: device_type_device_type_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.device_type ALTER COLUMN device_type_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -360,7 +311,7 @@ ALTER TABLE public.device_type ALTER COLUMN device_type_id ADD GENERATED ALWAYS 
 
 
 --
--- Name: employee; Type: TABLE; Schema: public; Owner: -
+-- Name: employee; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.employee (
@@ -376,71 +327,73 @@ CREATE TABLE public.employee (
 );
 
 
+ALTER TABLE public.employee OWNER TO postgres;
+
 --
--- Name: TABLE employee; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE employee; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.employee IS 'Сотрудник';
 
 
 --
--- Name: COLUMN employee.employee_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN employee.employee_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.employee.employee_id IS 'ID сотрудника';
 
 
 --
--- Name: COLUMN employee.tab_number; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN employee.tab_number; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.employee.tab_number IS 'Табельный номер';
 
 
 --
--- Name: COLUMN employee.last_name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN employee.last_name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.employee.last_name IS 'Фамилия';
 
 
 --
--- Name: COLUMN employee.first_name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN employee.first_name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.employee.first_name IS 'Имя';
 
 
 --
--- Name: COLUMN employee.specialization; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN employee.specialization; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.employee.specialization IS 'Специализация (NULL — универсальный мастер)';
 
 
 --
--- Name: COLUMN employee.phone; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN employee.phone; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.employee.phone IS 'Телефон в формате +7XXXXXXXXXX';
 
 
 --
--- Name: COLUMN employee.hired_on; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN employee.hired_on; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.employee.hired_on IS 'Дата приёма на работу';
 
 
 --
--- Name: COLUMN employee.is_active; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN employee.is_active; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.employee.is_active IS 'Работает ли сейчас';
 
 
 --
--- Name: employee_employee_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: employee_employee_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.employee ALTER COLUMN employee_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -454,7 +407,7 @@ ALTER TABLE public.employee ALTER COLUMN employee_id ADD GENERATED ALWAYS AS IDE
 
 
 --
--- Name: installed_part; Type: TABLE; Schema: public; Owner: -
+-- Name: installed_part; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.installed_part (
@@ -468,50 +421,52 @@ CREATE TABLE public.installed_part (
 );
 
 
+ALTER TABLE public.installed_part OWNER TO postgres;
+
 --
--- Name: TABLE installed_part; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE installed_part; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.installed_part IS 'Установленная запчасть (связующая: заявка — запчасть)';
 
 
 --
--- Name: COLUMN installed_part.repair_order_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN installed_part.repair_order_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.installed_part.repair_order_id IS 'Номер заявки (часть составного PK)';
 
 
 --
--- Name: COLUMN installed_part.part_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN installed_part.part_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.installed_part.part_id IS 'ID запчасти (часть составного PK)';
 
 
 --
--- Name: COLUMN installed_part.qty; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN installed_part.qty; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.installed_part.qty IS 'Количество';
 
 
 --
--- Name: COLUMN installed_part.price_at_install; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN installed_part.price_at_install; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.installed_part.price_at_install IS 'Цена на момент установки';
 
 
 --
--- Name: COLUMN installed_part.installed_on; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN installed_part.installed_on; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.installed_part.installed_on IS 'Дата установки';
 
 
 --
--- Name: part; Type: TABLE; Schema: public; Owner: -
+-- Name: part; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.part (
@@ -528,64 +483,66 @@ CREATE TABLE public.part (
 );
 
 
+ALTER TABLE public.part OWNER TO postgres;
+
 --
--- Name: TABLE part; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE part; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.part IS 'Запчасть (складской справочник)';
 
 
 --
--- Name: COLUMN part.part_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN part.part_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.part.part_id IS 'ID запчасти';
 
 
 --
--- Name: COLUMN part.article; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN part.article; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.part.article IS 'Артикул';
 
 
 --
--- Name: COLUMN part.name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN part.name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.part.name IS 'Наименование';
 
 
 --
--- Name: COLUMN part.price; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN part.price; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.part.price IS 'Цена для клиента';
 
 
 --
--- Name: COLUMN part.stock_qty; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN part.stock_qty; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.part.stock_qty IS 'Остаток на складе';
 
 
 --
--- Name: COLUMN part.stock_checked_on; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN part.stock_checked_on; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.part.stock_checked_on IS 'Дата последней складской проверки (инвентаризации)';
 
 
 --
--- Name: COLUMN part.warranty_days; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN part.warranty_days; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.part.warranty_days IS 'Гарантийный срок по политике, дней';
 
 
 --
--- Name: part_part_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: part_part_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.part ALTER COLUMN part_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -599,7 +556,7 @@ ALTER TABLE public.part ALTER COLUMN part_id ADD GENERATED ALWAYS AS IDENTITY (
 
 
 --
--- Name: payment; Type: TABLE; Schema: public; Owner: -
+-- Name: payment; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.payment (
@@ -616,64 +573,66 @@ CREATE TABLE public.payment (
 );
 
 
+ALTER TABLE public.payment OWNER TO postgres;
+
 --
--- Name: TABLE payment; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE payment; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.payment IS 'Платёж';
 
 
 --
--- Name: COLUMN payment.payment_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN payment.payment_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.payment.payment_id IS 'ID платежа';
 
 
 --
--- Name: COLUMN payment.repair_order_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN payment.repair_order_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.payment.repair_order_id IS 'Номер заявки';
 
 
 --
--- Name: COLUMN payment.employee_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN payment.employee_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.payment.employee_id IS 'ID сотрудника, принявшего оплату';
 
 
 --
--- Name: COLUMN payment.paid_at; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN payment.paid_at; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.payment.paid_at IS 'Дата и время платежа';
 
 
 --
--- Name: COLUMN payment.amount; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN payment.amount; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.payment.amount IS 'Сумма платежа';
 
 
 --
--- Name: COLUMN payment.payment_method; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN payment.payment_method; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.payment.payment_method IS 'Способ оплаты';
 
 
 --
--- Name: COLUMN payment.purpose; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN payment.purpose; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.payment.purpose IS 'Назначение платежа';
 
 
 --
--- Name: payment_payment_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: payment_payment_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.payment ALTER COLUMN payment_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -687,7 +646,7 @@ ALTER TABLE public.payment ALTER COLUMN payment_id ADD GENERATED ALWAYS AS IDENT
 
 
 --
--- Name: performed_work; Type: TABLE; Schema: public; Owner: -
+-- Name: performed_work; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.performed_work (
@@ -702,57 +661,59 @@ CREATE TABLE public.performed_work (
 );
 
 
+ALTER TABLE public.performed_work OWNER TO postgres;
+
 --
--- Name: TABLE performed_work; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE performed_work; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.performed_work IS 'Выполненная работа (связующая: заявка — вид работы)';
 
 
 --
--- Name: COLUMN performed_work.repair_order_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN performed_work.repair_order_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.performed_work.repair_order_id IS 'Номер заявки (часть составного PK)';
 
 
 --
--- Name: COLUMN performed_work.work_type_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN performed_work.work_type_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.performed_work.work_type_id IS 'Код вида работы (часть составного PK)';
 
 
 --
--- Name: COLUMN performed_work.performed_on; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN performed_work.performed_on; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.performed_work.performed_on IS 'Дата выполнения';
 
 
 --
--- Name: COLUMN performed_work.actual_hours; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN performed_work.actual_hours; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.performed_work.actual_hours IS 'Фактическая длительность, ч';
 
 
 --
--- Name: COLUMN performed_work.price_at_work; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN performed_work.price_at_work; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.performed_work.price_at_work IS 'Цена на момент выполнения';
 
 
 --
--- Name: COLUMN performed_work.note; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN performed_work.note; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.performed_work.note IS 'Комментарий';
 
 
 --
--- Name: repair_order; Type: TABLE; Schema: public; Owner: -
+-- Name: repair_order; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.repair_order (
@@ -779,120 +740,122 @@ CREATE TABLE public.repair_order (
 );
 
 
+ALTER TABLE public.repair_order OWNER TO postgres;
+
 --
--- Name: TABLE repair_order; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE repair_order; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.repair_order IS 'Заявка на ремонт';
 
 
 --
--- Name: COLUMN repair_order.repair_order_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.repair_order_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.repair_order_id IS 'Номер заявки';
 
 
 --
--- Name: COLUMN repair_order.client_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.client_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.client_id IS 'ID клиента';
 
 
 --
--- Name: COLUMN repair_order.device_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.device_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.device_id IS 'ID устройства';
 
 
 --
--- Name: COLUMN repair_order.request_status_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.request_status_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.request_status_id IS 'Код статуса';
 
 
 --
--- Name: COLUMN repair_order.accepted_employee_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.accepted_employee_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.accepted_employee_id IS 'ID принявшего сотрудника';
 
 
 --
--- Name: COLUMN repair_order.assigned_employee_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.assigned_employee_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.assigned_employee_id IS 'ID исполнителя (NULL — не назначен)';
 
 
 --
--- Name: COLUMN repair_order.primary_order_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.primary_order_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.primary_order_id IS 'Номер первичной заявки (NULL — обращение первичное)';
 
 
 --
--- Name: COLUMN repair_order.received_at; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.received_at; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.received_at IS 'Дата и время приёмки';
 
 
 --
--- Name: COLUMN repair_order.submission_method; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.submission_method; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.submission_method IS 'Способ подачи заявки';
 
 
 --
--- Name: COLUMN repair_order.claimed_defect; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.claimed_defect; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.claimed_defect IS 'Заявленная неисправность';
 
 
 --
--- Name: COLUMN repair_order.intake_condition; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.intake_condition; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.intake_condition IS 'Состояние и комплектность при приёмке';
 
 
 --
--- Name: COLUMN repair_order.diagnostics_result; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.diagnostics_result; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.diagnostics_result IS 'Результаты диагностики';
 
 
 --
--- Name: COLUMN repair_order.planned_ready_on; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.planned_ready_on; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.planned_ready_on IS 'Плановая дата выдачи';
 
 
 --
--- Name: COLUMN repair_order.issued_at; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.issued_at; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.issued_at IS 'Фактическая дата и время выдачи';
 
 
 --
--- Name: COLUMN repair_order.quality_rating; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN repair_order.quality_rating; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.repair_order.quality_rating IS 'Оценка качества ремонта, 1..5; NULL - заявка ещё не оценена';
 
 
 --
--- Name: repair_order_repair_order_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: repair_order_repair_order_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.repair_order ALTER COLUMN repair_order_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -906,7 +869,7 @@ ALTER TABLE public.repair_order ALTER COLUMN repair_order_id ADD GENERATED ALWAY
 
 
 --
--- Name: request_status; Type: TABLE; Schema: public; Owner: -
+-- Name: request_status; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.request_status (
@@ -915,29 +878,31 @@ CREATE TABLE public.request_status (
 );
 
 
+ALTER TABLE public.request_status OWNER TO postgres;
+
 --
--- Name: TABLE request_status; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE request_status; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.request_status IS 'Статус заявки (справочник)';
 
 
 --
--- Name: COLUMN request_status.request_status_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN request_status.request_status_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.request_status.request_status_id IS 'Код статуса';
 
 
 --
--- Name: COLUMN request_status.name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN request_status.name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.request_status.name IS 'Наименование статуса';
 
 
 --
--- Name: request_status_request_status_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: request_status_request_status_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.request_status ALTER COLUMN request_status_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -951,7 +916,7 @@ ALTER TABLE public.request_status ALTER COLUMN request_status_id ADD GENERATED A
 
 
 --
--- Name: work_type; Type: TABLE; Schema: public; Owner: -
+-- Name: work_type; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.work_type (
@@ -966,50 +931,52 @@ CREATE TABLE public.work_type (
 );
 
 
+ALTER TABLE public.work_type OWNER TO postgres;
+
 --
--- Name: TABLE work_type; Type: COMMENT; Schema: public; Owner: -
+-- Name: TABLE work_type; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON TABLE public.work_type IS 'Вид работы (прейскурант)';
 
 
 --
--- Name: COLUMN work_type.work_type_id; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN work_type.work_type_id; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.work_type.work_type_id IS 'Код вида работы';
 
 
 --
--- Name: COLUMN work_type.name; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN work_type.name; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.work_type.name IS 'Наименование работы';
 
 
 --
--- Name: COLUMN work_type.norm_hours; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN work_type.norm_hours; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.work_type.norm_hours IS 'Норматив времени, ч';
 
 
 --
--- Name: COLUMN work_type.price; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN work_type.price; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.work_type.price IS 'Цена работы актуальная';
 
 
 --
--- Name: COLUMN work_type.warranty_days; Type: COMMENT; Schema: public; Owner: -
+-- Name: COLUMN work_type.warranty_days; Type: COMMENT; Schema: public; Owner: postgres
 --
 
 COMMENT ON COLUMN public.work_type.warranty_days IS 'Гарантийный срок по политике, дней';
 
 
 --
--- Name: work_type_work_type_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: work_type_work_type_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.work_type ALTER COLUMN work_type_id ADD GENERATED ALWAYS AS IDENTITY (
@@ -1023,7 +990,7 @@ ALTER TABLE public.work_type ALTER COLUMN work_type_id ADD GENERATED ALWAYS AS I
 
 
 --
--- Data for Name: client; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: client; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.client (client_id, email, last_name, first_name, middle_name, phone, registered_at, city) FROM stdin;
@@ -1042,7 +1009,7 @@ COPY public.client (client_id, email, last_name, first_name, middle_name, phone,
 
 
 --
--- Data for Name: device; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: device; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.device (device_id, serial_number, device_model_id, produced_year, note) FROM stdin;
@@ -1064,7 +1031,7 @@ COPY public.device (device_id, serial_number, device_model_id, produced_year, no
 
 
 --
--- Data for Name: device_model; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: device_model; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.device_model (device_model_id, device_type_id, name, manufacturer, released_year) FROM stdin;
@@ -1076,11 +1043,26 @@ COPY public.device_model (device_model_id, device_type_id, name, manufacturer, r
 6	3	iPad Air 4	Apple	2020
 7	4	Watch Series 8	Apple	2022
 8	5	AirPods Pro 2	Apple	2022
+9	1	iPhone 14	Apple	2022
+10	1	Galaxy S23	Samsung	2023
+11	1	Pixel 7	Google	2022
+12	2	ThinkPad X1 Carbon	Lenovo	2022
+13	2	ProBook 450 G9	HP	2022
+14	2	Latitude 5430	Dell	2022
+15	3	Galaxy Tab S8	Samsung	2022
+16	3	Tab P11	Lenovo	2021
+17	3	MatePad 11	Huawei	2021
+18	4	Galaxy Watch 5	Samsung	2022
+19	4	Forerunner 255	Garmin	2022
+20	4	Mi Band 7	Xiaomi	2022
+21	5	Galaxy Buds 2	Samsung	2021
+22	5	WF-1000XM4	Sony	2021
+23	5	Tune 230NC	JBL	2022
 \.
 
 
 --
--- Data for Name: device_type; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: device_type; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.device_type (device_type_id, name) FROM stdin;
@@ -1093,7 +1075,7 @@ COPY public.device_type (device_type_id, name) FROM stdin;
 
 
 --
--- Data for Name: employee; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: employee; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.employee (employee_id, tab_number, last_name, first_name, specialization, phone, hired_on, is_active) FROM stdin;
@@ -1109,7 +1091,7 @@ COPY public.employee (employee_id, tab_number, last_name, first_name, specializa
 
 
 --
--- Data for Name: installed_part; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: installed_part; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.installed_part (repair_order_id, part_id, qty, price_at_install, installed_on) FROM stdin;
@@ -1131,7 +1113,7 @@ COPY public.installed_part (repair_order_id, part_id, qty, price_at_install, ins
 
 
 --
--- Data for Name: part; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: part; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.part (part_id, article, name, price, stock_qty, stock_checked_on, warranty_days) FROM stdin;
@@ -1151,7 +1133,7 @@ COPY public.part (part_id, article, name, price, stock_qty, stock_checked_on, wa
 
 
 --
--- Data for Name: payment; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: payment; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.payment (payment_id, repair_order_id, employee_id, paid_at, amount, payment_method, purpose) FROM stdin;
@@ -1174,7 +1156,7 @@ COPY public.payment (payment_id, repair_order_id, employee_id, paid_at, amount, 
 
 
 --
--- Data for Name: performed_work; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: performed_work; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.performed_work (repair_order_id, work_type_id, performed_on, actual_hours, price_at_work, note) FROM stdin;
@@ -1212,7 +1194,7 @@ COPY public.performed_work (repair_order_id, work_type_id, performed_on, actual_
 
 
 --
--- Data for Name: repair_order; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: repair_order; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.repair_order (repair_order_id, client_id, device_id, request_status_id, accepted_employee_id, assigned_employee_id, primary_order_id, received_at, submission_method, claimed_defect, intake_condition, diagnostics_result, planned_ready_on, issued_at, quality_rating) FROM stdin;
@@ -1224,7 +1206,6 @@ COPY public.repair_order (repair_order_id, client_id, device_id, request_status_
 9	1	1	3	1	3	1	2026-08-30 13:00:00+04	в пункте	После замены экрана не работает датчик приближения (гарантийный случай)	Устройство принято по гарантийному обращению	Брак установленного дисплейного модуля, гарантийная замена	2026-09-02	\N	\N
 10	2	10	5	1	5	\N	2026-08-14 11:05:00+04	в пункте	Ноутбук не включается, вчера залили кофе	Следы жидкости на клавиатуре	Залитие: окислены контакты, клавиатура под замену	2026-08-14	2026-08-14 19:40:00+04	\N
 11	3	6	5	2	4	\N	2026-06-25 12:30:00+04	в пункте	Не читает дискету, артефакты на экране	Ретро-ноутбук, принят как коллекционный экземпляр	Окислены контакты привода, требуется чистка и настройка ПО	2026-07-10	2026-07-08 16:00:00+04	\N
-12	8	9	5	1	6	\N	2026-11-18 09:10:00+04	в пункте	Не заряжается кейс наушников, согласована замена разъёма	Повторное обращение после отменённой заявки	Неисправен разъём питания кейса, восстановим	2026-11-18	2026-11-18 11:55:00+04	\N
 13	4	7	2	2	\N	\N	2026-09-22 19:05:00+04	курьер	Планшет не принимает заряд после замены стекла	Доставлен курьером, исполнитель ещё не назначен	\N	2026-09-26	\N	\N
 14	3	6	1	2	\N	11	2026-11-18 15:31:53.807215+04	онлайн	После ремонта не загружается установленная DOS-среда (гарантийное обращение)	\N	\N	2026-11-20	\N	\N
 16	9	12	5	1	3	\N	2026-10-10 12:00:00+04	в пункте	Не реагирует на касания в нижней части экрана, требуется замена тачскрина	Следов вскрытия нет, комплект полный	Требуется замена тачскрина	2026-10-12	2026-10-12 17:00:00+04	\N
@@ -1237,11 +1218,12 @@ COPY public.repair_order (repair_order_id, client_id, device_id, request_status_
 5	5	8	4	1	6	\N	2026-09-19 16:20:00+04	в пункте	Часы не держат заряд сутки, разряжаются за три часа	Царапины на стекле, ремешок клиента	Износ аккумулятора, требуется замена	2026-09-24	\N	\N
 8	8	9	6	2	5	\N	2026-08-20 18:10:00+04	онлайн	Не заряжается кейс наушников, индикатор зарядки не горит	Кейс с трещиной на петле	Кейс неремонтопригоден, клиент отказался от замены	2026-08-22	\N	\N
 15	1	11	1	2	\N	\N	2026-11-18 15:31:53.807215+04	онлайн	Не работает кнопка питания, включается только от зарядки	\N	\N	2026-11-21	\N	\N
+12	8	9	5	1	6	\N	2026-11-18 09:10:00+04	в пункте	Не заряжается кейс наушников, согласована замена разъёма	Повторное обращение после отменённой заявки	Неисправен разъём питания кейса, восстановим	2026-11-19	2026-11-18 11:55:00+04	\N
 \.
 
 
 --
--- Data for Name: request_status; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: request_status; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.request_status (request_status_id, name) FROM stdin;
@@ -1255,7 +1237,7 @@ COPY public.request_status (request_status_id, name) FROM stdin;
 
 
 --
--- Data for Name: work_type; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: work_type; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 COPY public.work_type (work_type_id, name, norm_hours, price, warranty_days) FROM stdin;
@@ -1274,77 +1256,77 @@ COPY public.work_type (work_type_id, name, norm_hours, price, warranty_days) FRO
 
 
 --
--- Name: client_client_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: client_client_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.client_client_id_seq', 11, true);
+SELECT pg_catalog.setval('public.client_client_id_seq', 12, true);
 
 
 --
--- Name: device_device_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: device_device_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.device_device_id_seq', 14, true);
 
 
 --
--- Name: device_model_device_model_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: device_model_device_model_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.device_model_device_model_id_seq', 8, true);
+SELECT pg_catalog.setval('public.device_model_device_model_id_seq', 23, true);
 
 
 --
--- Name: device_type_device_type_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: device_type_device_type_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.device_type_device_type_id_seq', 5, true);
 
 
 --
--- Name: employee_employee_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: employee_employee_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.employee_employee_id_seq', 8, true);
 
 
 --
--- Name: part_part_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: part_part_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.part_part_id_seq', 12, true);
 
 
 --
--- Name: payment_payment_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: payment_payment_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.payment_payment_id_seq', 15, true);
 
 
 --
--- Name: repair_order_repair_order_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: repair_order_repair_order_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.repair_order_repair_order_id_seq', 21, true);
 
 
 --
--- Name: request_status_request_status_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: request_status_request_status_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.request_status_request_status_id_seq', 6, true);
 
 
 --
--- Name: work_type_work_type_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: work_type_work_type_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
 SELECT pg_catalog.setval('public.work_type_work_type_id_seq', 11, true);
 
 
 --
--- Name: client client_email_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: client client_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.client
@@ -1352,7 +1334,7 @@ ALTER TABLE ONLY public.client
 
 
 --
--- Name: client client_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: client client_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.client
@@ -1360,7 +1342,7 @@ ALTER TABLE ONLY public.client
 
 
 --
--- Name: device_model device_model_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: device_model device_model_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.device_model
@@ -1368,7 +1350,7 @@ ALTER TABLE ONLY public.device_model
 
 
 --
--- Name: device device_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: device device_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.device
@@ -1376,7 +1358,7 @@ ALTER TABLE ONLY public.device
 
 
 --
--- Name: device device_serial_number_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: device device_serial_number_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.device
@@ -1384,7 +1366,7 @@ ALTER TABLE ONLY public.device
 
 
 --
--- Name: device_type device_type_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: device_type device_type_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.device_type
@@ -1392,7 +1374,7 @@ ALTER TABLE ONLY public.device_type
 
 
 --
--- Name: device_type device_type_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: device_type device_type_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.device_type
@@ -1400,7 +1382,7 @@ ALTER TABLE ONLY public.device_type
 
 
 --
--- Name: employee employee_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: employee employee_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.employee
@@ -1408,7 +1390,7 @@ ALTER TABLE ONLY public.employee
 
 
 --
--- Name: employee employee_tab_number_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: employee employee_tab_number_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.employee
@@ -1416,7 +1398,7 @@ ALTER TABLE ONLY public.employee
 
 
 --
--- Name: installed_part installed_part_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: installed_part installed_part_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.installed_part
@@ -1424,7 +1406,7 @@ ALTER TABLE ONLY public.installed_part
 
 
 --
--- Name: part part_article_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: part part_article_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.part
@@ -1432,7 +1414,7 @@ ALTER TABLE ONLY public.part
 
 
 --
--- Name: part part_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: part part_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.part
@@ -1440,7 +1422,7 @@ ALTER TABLE ONLY public.part
 
 
 --
--- Name: payment payment_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: payment payment_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.payment
@@ -1448,7 +1430,7 @@ ALTER TABLE ONLY public.payment
 
 
 --
--- Name: performed_work performed_work_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: performed_work performed_work_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.performed_work
@@ -1456,7 +1438,7 @@ ALTER TABLE ONLY public.performed_work
 
 
 --
--- Name: repair_order repair_order_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: repair_order repair_order_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.repair_order
@@ -1464,7 +1446,7 @@ ALTER TABLE ONLY public.repair_order
 
 
 --
--- Name: request_status request_status_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: request_status request_status_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.request_status
@@ -1472,7 +1454,7 @@ ALTER TABLE ONLY public.request_status
 
 
 --
--- Name: request_status request_status_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: request_status request_status_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.request_status
@@ -1480,7 +1462,7 @@ ALTER TABLE ONLY public.request_status
 
 
 --
--- Name: work_type work_type_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: work_type work_type_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.work_type
@@ -1488,7 +1470,7 @@ ALTER TABLE ONLY public.work_type
 
 
 --
--- Name: work_type work_type_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: work_type work_type_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.work_type
@@ -1496,91 +1478,91 @@ ALTER TABLE ONLY public.work_type
 
 
 --
--- Name: device_device_model_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: device_device_model_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX device_device_model_id_idx ON public.device USING btree (device_model_id);
 
 
 --
--- Name: device_model_device_type_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: device_model_device_type_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX device_model_device_type_id_idx ON public.device_model USING btree (device_type_id);
 
 
 --
--- Name: installed_part_part_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: installed_part_part_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX installed_part_part_id_idx ON public.installed_part USING btree (part_id);
 
 
 --
--- Name: payment_employee_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: payment_employee_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX payment_employee_id_idx ON public.payment USING btree (employee_id);
 
 
 --
--- Name: payment_repair_order_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: payment_repair_order_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX payment_repair_order_id_idx ON public.payment USING btree (repair_order_id);
 
 
 --
--- Name: performed_work_work_type_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: performed_work_work_type_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX performed_work_work_type_id_idx ON public.performed_work USING btree (work_type_id);
 
 
 --
--- Name: repair_order_accepted_employee_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: repair_order_accepted_employee_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX repair_order_accepted_employee_id_idx ON public.repair_order USING btree (accepted_employee_id);
 
 
 --
--- Name: repair_order_assigned_employee_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: repair_order_assigned_employee_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX repair_order_assigned_employee_id_idx ON public.repair_order USING btree (assigned_employee_id);
 
 
 --
--- Name: repair_order_client_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: repair_order_client_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX repair_order_client_id_idx ON public.repair_order USING btree (client_id);
 
 
 --
--- Name: repair_order_device_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: repair_order_device_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX repair_order_device_id_idx ON public.repair_order USING btree (device_id);
 
 
 --
--- Name: repair_order_primary_order_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: repair_order_primary_order_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX repair_order_primary_order_id_idx ON public.repair_order USING btree (primary_order_id);
 
 
 --
--- Name: repair_order_request_status_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: repair_order_request_status_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX repair_order_request_status_id_idx ON public.repair_order USING btree (request_status_id);
 
 
 --
--- Name: device device_device_model_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: device device_device_model_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.device
@@ -1588,7 +1570,7 @@ ALTER TABLE ONLY public.device
 
 
 --
--- Name: device_model device_model_device_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: device_model device_model_device_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.device_model
@@ -1596,7 +1578,7 @@ ALTER TABLE ONLY public.device_model
 
 
 --
--- Name: installed_part installed_part_part_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: installed_part installed_part_part_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.installed_part
@@ -1604,7 +1586,7 @@ ALTER TABLE ONLY public.installed_part
 
 
 --
--- Name: installed_part installed_part_repair_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: installed_part installed_part_repair_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.installed_part
@@ -1612,7 +1594,7 @@ ALTER TABLE ONLY public.installed_part
 
 
 --
--- Name: payment payment_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: payment payment_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.payment
@@ -1620,7 +1602,7 @@ ALTER TABLE ONLY public.payment
 
 
 --
--- Name: payment payment_repair_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: payment payment_repair_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.payment
@@ -1628,7 +1610,7 @@ ALTER TABLE ONLY public.payment
 
 
 --
--- Name: performed_work performed_work_repair_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: performed_work performed_work_repair_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.performed_work
@@ -1636,7 +1618,7 @@ ALTER TABLE ONLY public.performed_work
 
 
 --
--- Name: performed_work performed_work_work_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: performed_work performed_work_work_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.performed_work
@@ -1644,7 +1626,7 @@ ALTER TABLE ONLY public.performed_work
 
 
 --
--- Name: repair_order repair_order_accepted_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: repair_order repair_order_accepted_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.repair_order
@@ -1652,7 +1634,7 @@ ALTER TABLE ONLY public.repair_order
 
 
 --
--- Name: repair_order repair_order_assigned_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: repair_order repair_order_assigned_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.repair_order
@@ -1660,7 +1642,7 @@ ALTER TABLE ONLY public.repair_order
 
 
 --
--- Name: repair_order repair_order_client_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: repair_order repair_order_client_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.repair_order
@@ -1668,7 +1650,7 @@ ALTER TABLE ONLY public.repair_order
 
 
 --
--- Name: repair_order repair_order_device_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: repair_order repair_order_device_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.repair_order
@@ -1676,7 +1658,7 @@ ALTER TABLE ONLY public.repair_order
 
 
 --
--- Name: repair_order repair_order_primary_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: repair_order repair_order_primary_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.repair_order
@@ -1684,7 +1666,7 @@ ALTER TABLE ONLY public.repair_order
 
 
 --
--- Name: repair_order repair_order_request_status_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: repair_order repair_order_request_status_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.repair_order
@@ -1692,8 +1674,127 @@ ALTER TABLE ONLY public.repair_order
 
 
 --
+-- Name: SCHEMA public; Type: ACL; Schema: -; Owner: pg_database_owner
+--
+
+GRANT USAGE ON SCHEMA public TO service_center_app;
+
+
+--
+-- Name: TABLE client; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT ON TABLE public.client TO service_center_app;
+
+
+--
+-- Name: SEQUENCE client_client_id_seq; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,USAGE ON SEQUENCE public.client_client_id_seq TO service_center_app;
+
+
+--
+-- Name: TABLE device; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT ON TABLE public.device TO service_center_app;
+
+
+--
+-- Name: SEQUENCE device_device_id_seq; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,USAGE ON SEQUENCE public.device_device_id_seq TO service_center_app;
+
+
+--
+-- Name: TABLE device_model; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT ON TABLE public.device_model TO service_center_app;
+
+
+--
+-- Name: TABLE device_type; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT ON TABLE public.device_type TO service_center_app;
+
+
+--
+-- Name: TABLE employee; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT ON TABLE public.employee TO service_center_app;
+
+
+--
+-- Name: TABLE installed_part; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE ON TABLE public.installed_part TO service_center_app;
+
+
+--
+-- Name: TABLE part; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT ON TABLE public.part TO service_center_app;
+
+
+--
+-- Name: TABLE payment; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE ON TABLE public.payment TO service_center_app;
+
+
+--
+-- Name: SEQUENCE payment_payment_id_seq; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,USAGE ON SEQUENCE public.payment_payment_id_seq TO service_center_app;
+
+
+--
+-- Name: TABLE performed_work; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE ON TABLE public.performed_work TO service_center_app;
+
+
+--
+-- Name: TABLE repair_order; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.repair_order TO service_center_app;
+
+
+--
+-- Name: SEQUENCE repair_order_repair_order_id_seq; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,USAGE ON SEQUENCE public.repair_order_repair_order_id_seq TO service_center_app;
+
+
+--
+-- Name: TABLE request_status; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT ON TABLE public.request_status TO service_center_app;
+
+
+--
+-- Name: TABLE work_type; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT ON TABLE public.work_type TO service_center_app;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 3tBtwfaxjVnm21jCFqxYaqWTbhEI3q6iifwdLKXG1rj0f0yz33n857qg5KZc8iW
+\unrestrict wdkcawJ0aGDRB1q3N5H1mrDQ33RwMvs8xnCIO9ntSIgOdKpywdlqxfHLnpRkDli
 

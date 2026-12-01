@@ -131,11 +131,25 @@ export default function NewRequestPage() {
   const [deviceError, setDeviceError] = useState<string | null>(null);
   const [deviceSaving, setDeviceSaving] = useState(false);
   const [deviceModels, setDeviceModels] = useState<DeviceModelItem[]>([]);
+  const [modelOpen, setModelOpen] = useState(false);
+  const [modelQuery, setModelQuery] = useState('');
 
   const selectedModel = useMemo(
     () => deviceModels.find((model) => String(model.id) === deviceDraft.modelId),
     [deviceModels, deviceDraft.modelId],
   );
+
+  const filteredModels = useMemo(() => {
+    const query = modelQuery.trim().toLowerCase();
+
+    if (!query) {
+      return deviceModels;
+    }
+
+    return deviceModels.filter((model) =>
+      `${model.name} ${model.manufacturer ?? ''} ${model.released_year ?? ''}`.toLowerCase().includes(query),
+    );
+  }, [deviceModels, modelQuery]);
 
   const matchedClient = clients.find(
     (client) => client.email.toLowerCase() === clientDraft.email.trim().toLowerCase(),
@@ -345,6 +359,8 @@ export default function NewRequestPage() {
     setDeviceErrors({});
     setDeviceError(null);
     setDeviceModels([]);
+    setModelOpen(false);
+    setModelQuery('');
     setDeviceOpen(true);
   };
 
@@ -573,6 +589,8 @@ export default function NewRequestPage() {
                   onChange={(event) => {
                     setDeviceDraft((p) => ({ ...p, typeId: event.target.value, modelId: '' }));
                     setDeviceErrors((p) => ({ ...p, typeId: '', modelId: '' }));
+                    setModelOpen(false);
+                    setModelQuery('');
                   }}
                 >
                   <option value="">Выберите тип</option>
@@ -583,23 +601,74 @@ export default function NewRequestPage() {
                 {errorText(deviceErrors, 'typeId')}
               </label>
 
-              <label className={`new-request-field${deviceErrors.modelId ? ' new-request-field--error' : ''}`}>
+              <div className={`new-request-field${deviceErrors.modelId ? ' new-request-field--error' : ''}`}>
                 <span className="new-request-label">{required('Модель')}</span>
-                <select
-                  className="new-request-control"
-                  value={deviceDraft.modelId}
-                  onChange={(event) => setDeviceDraft((p) => ({ ...p, modelId: event.target.value }))}
-                  disabled={!deviceDraft.typeId}
-                >
-                  <option value="">{deviceDraft.typeId ? 'Выберите модель' : 'Сначала выберите тип'}</option>
-                  {deviceModels.map((model) => (
-                    <option key={model.id} value={model.id}>
-                      {model.name} ({model.manufacturer ?? '—'}{model.released_year ? `, ${model.released_year}` : ''})
-                    </option>
-                  ))}
-                </select>
+                <div className="new-request-combobox">
+                  {modelOpen ? (
+                    <input
+                      className="new-request-control new-request-combobox-input"
+                      value={modelQuery}
+                      onChange={(event) => setModelQuery(event.target.value)}
+                      onBlur={() => window.setTimeout(() => setModelOpen(false), 150)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          setModelOpen(false);
+                        }
+                      }}
+                      placeholder="Начните вводить модель или производителя"
+                      autoFocus
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className="new-request-control new-request-combobox-display"
+                      onClick={() => {
+                        if (deviceDraft.typeId) {
+                          setModelQuery('');
+                          setModelOpen(true);
+                        }
+                      }}
+                      disabled={!deviceDraft.typeId}
+                    >
+                      {selectedModel
+                        ? `${selectedModel.name} (${selectedModel.manufacturer ?? '—'}${selectedModel.released_year ? `, ${selectedModel.released_year}` : ''})`
+                        : deviceDraft.typeId ? 'Выберите модель' : 'Сначала выберите тип'}
+                    </button>
+                  )}
+                  <span className="new-request-combobox-chevron" aria-hidden="true">⌄</span>
+
+                  {modelOpen ? (
+                    <div className="new-request-combobox-menu" role="listbox">
+                      {filteredModels.length === 0 ? (
+                        <p className="new-request-combobox-empty">Модели не найдены</p>
+                      ) : (
+                        filteredModels.map((model) => (
+                          <button
+                            key={model.id}
+                            type="button"
+                            role="option"
+                            aria-selected={String(model.id) === deviceDraft.modelId}
+                            className={`new-request-combobox-option${String(model.id) === deviceDraft.modelId ? ' new-request-combobox-option--selected' : ''}`}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => {
+                              setDeviceDraft((p) => ({ ...p, modelId: String(model.id) }));
+                              setDeviceErrors((p) => ({ ...p, modelId: '' }));
+                              setModelQuery('');
+                              setModelOpen(false);
+                            }}
+                          >
+                            <span>{model.name}</span>
+                            <span className="new-request-combobox-meta">
+                              {model.manufacturer ?? '—'}{model.released_year ? `, ${model.released_year}` : ''}
+                            </span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  ) : null}
+                </div>
                 {errorText(deviceErrors, 'modelId')}
-              </label>
+              </div>
 
               <label className={`new-request-field${deviceErrors.producedYear ? ' new-request-field--error' : ''}`}>
                 <span className="new-request-label">Год выпуска</span>

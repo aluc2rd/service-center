@@ -27,7 +27,7 @@ VALUES ('Смартфон'),
        ('Смарт-часы'),
        ('Беспроводные наушники');
 
--- 2. Модель устройства (справочник, 8 строк)
+-- 2. Модель устройства (справочник, 23 строки, 12 производителей)
 INSERT INTO device_model (device_type_id, name, manufacturer, released_year)
 VALUES (1, 'iPhone 13', 'Apple', 2021),
        (1, 'Galaxy S22', 'Samsung', 2022),
@@ -36,7 +36,22 @@ VALUES (1, 'iPhone 13', 'Apple', 2021),
        (2, 'LTE 286', 'Compaq', 1990),
        (3, 'iPad Air 4', 'Apple', 2020),
        (4, 'Watch Series 8', 'Apple', 2022),
-       (5, 'AirPods Pro 2', 'Apple', 2022);
+       (5, 'AirPods Pro 2', 'Apple', 2022),
+       (1, 'iPhone 14', 'Apple', 2022),
+       (1, 'Galaxy S23', 'Samsung', 2023),
+       (1, 'Pixel 7', 'Google', 2022),
+       (2, 'ThinkPad X1 Carbon', 'Lenovo', 2022),
+       (2, 'ProBook 450 G9', 'HP', 2022),
+       (2, 'Latitude 5430', 'Dell', 2022),
+       (3, 'Galaxy Tab S8', 'Samsung', 2022),
+       (3, 'Tab P11', 'Lenovo', 2021),
+       (3, 'MatePad 11', 'Huawei', 2021),
+       (4, 'Galaxy Watch 5', 'Samsung', 2022),
+       (4, 'Forerunner 255', 'Garmin', 2022),
+       (4, 'Mi Band 7', 'Xiaomi', 2022),
+       (5, 'Galaxy Buds 2', 'Samsung', 2021),
+       (5, 'WF-1000XM4', 'Sony', 2021),
+       (5, 'Tune 230NC', 'JBL', 2022);
 
 -- 3. Устройство (11 строк)
 INSERT INTO device (serial_number, device_model_id, produced_year, note)
