@@ -85,7 +85,6 @@ class RepairOrderController extends Controller
             'diagnostics_result' => ['nullable', 'string', 'max:4000'],
             'planned_ready_on' => ['nullable', 'date_format:Y-m-d'],
             'issued_at' => ['nullable', 'date'],
-            'quality_rating' => ['nullable', 'integer', 'between:1,5'],
         ], [
             'client_id.required' => 'Выберите клиента.',
             'device_id.required' => 'Выберите устройство.',
@@ -94,7 +93,6 @@ class RepairOrderController extends Controller
             'submission_method.required' => 'Выберите способ подачи заявки.',
             'claimed_defect.min' => 'Описание неисправности должно содержать не менее 30 символов.',
             'planned_ready_on.date_format' => 'Плановая дата должна быть в формате ГГГГ-ММ-ДД.',
-            'quality_rating.between' => 'Оценка качества должна быть от 1 до 5.',
         ]);
 
         $updated = $this->service->update($id, $data);

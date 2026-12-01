@@ -105,7 +105,6 @@ class RepairOrderRepository extends BaseRepository
                    ro.claimed_defect,
                    ro.planned_ready_on,
                    ro.issued_at,
-                   ro.quality_rating,
                    ro.primary_order_id,
                    rs.request_status_id,
                    rs.name AS status_name,
@@ -191,7 +190,7 @@ class RepairOrderRepository extends BaseRepository
              SET client_id = ?, device_id = ?, request_status_id = ?,
                  accepted_employee_id = ?, assigned_employee_id = ?, primary_order_id = ?,
                  submission_method = ?, claimed_defect = ?, intake_condition = ?,
-                 planned_ready_on = ?, diagnostics_result = ?, issued_at = ?, quality_rating = ?
+                 planned_ready_on = ?, diagnostics_result = ?, issued_at = ?
              WHERE repair_order_id = ?',
             [
                 $data['client_id'],
@@ -206,7 +205,6 @@ class RepairOrderRepository extends BaseRepository
                 $data['planned_ready_on'] ?? null,
                 $data['diagnostics_result'] ?? null,
                 $data['issued_at'] ?? null,
-                $data['quality_rating'] ?? null,
                 $repairOrderId,
             ]
         );
@@ -446,7 +444,6 @@ class RepairOrderRepository extends BaseRepository
                    ro.diagnostics_result,
                    ro.planned_ready_on,
                    ro.issued_at,
-                   ro.quality_rating,
                    ro.primary_order_id,
                    rs.request_status_id,
                    rs.name AS status_name,
@@ -498,7 +495,6 @@ class RepairOrderRepository extends BaseRepository
             'received_at' => $this->dateTime($row->received_at),
             'planned_ready_on' => $this->date($row->planned_ready_on),
             'issued_at' => $this->dateTime($row->issued_at),
-            'quality_rating' => $this->integer($row->quality_rating),
             'client' => [
                 'id' => (int) $row->client_id,
                 'last_name' => $row->client_last_name,
@@ -781,7 +777,6 @@ class RepairOrderRepository extends BaseRepository
             'received_at' => $this->dateTime($row->received_at),
             'planned_ready_on' => $this->date($row->planned_ready_on),
             'issued_at' => $this->dateTime($row->issued_at),
-            'quality_rating' => $this->integer($row->quality_rating),
             'accepted_employee' => $row->accepted_employee,
             'assigned_employee' => $row->assigned_employee ?? 'не назначен',
         ];

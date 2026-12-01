@@ -48,7 +48,6 @@ export interface RepairOrderListItem {
   received_at: string;
   planned_ready_on: string | null;
   issued_at: string | null;
-  quality_rating: number | null;
   accepted_employee: string;
   assigned_employee: string;
 }
@@ -146,7 +145,6 @@ export interface RepairOrderDetail {
   received_at: string;
   planned_ready_on: string | null;
   issued_at: string | null;
-  quality_rating: number | null;
   client: ClientDetails;
   device: DeviceDetails;
   accepted_employee: EmployeeShort;

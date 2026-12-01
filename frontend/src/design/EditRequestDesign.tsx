@@ -265,23 +265,6 @@ export default function EditRequestDesign({ orderNumber, order, loading, error, 
                     </p>
                   </div>
                 </div>
-                <div className="framer-w9hjyf" data-framer-name="Оценка качества ремонта">
-                  <div className="framer-etjk6a" data-framer-name="Оценка качества ремонта" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
-                    <p className="framer-text framer-styles-preset-2ycckl" data-styles-preset="dF6yQQ7iG" dir="auto">Оценка качества ремонта</p>
-                  </div>
-                  <div className="framer-npofsq" data-framer-name="Неактивная оценка">
-                    <img className="framer-n8s1h framer-143jbbz" data-framer-name="Star" src="/images/star-lightgray.svg" width="24" height="24" alt="Star" />
-                    <img className="framer-n8s1h framer-1m2evvr" data-framer-name="Star" src="/images/star-lightgray.svg" width="24" height="24" alt="Star" />
-                    <img className="framer-n8s1h framer-13mn909" data-framer-name="Star" src="/images/star-lightgray.svg" width="24" height="24" alt="Star" />
-                    <img className="framer-n8s1h framer-ad88it" data-framer-name="Star" src="/images/star-lightgray.svg" width="24" height="24" alt="Star" />
-                    <img className="framer-n8s1h framer-13rlkrj" data-framer-name="Star" src="/images/star-lightgray.svg" width="24" height="24" alt="Star" />
-                  </div>
-                  <div className="framer-1ojuedl" data-framer-name="Заполняется после выдачи заявки" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
-                    <p className="framer-text framer-styles-preset-1tx4jm7" data-styles-preset="ifSD1EzMc" dir="auto" style={{ "--framer-text-color": "#8C8C8C" }}>
-                      <span style={{ "--framer-text-color": "#8C8C8C" }} className="framer-text">{order?.quality_rating ? `Оценка: ${order.quality_rating} из 5` : 'Заполняется после выдачи заявки'}</span>
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
             <div className="framer-atezv" data-framer-name="Выполненные работы">

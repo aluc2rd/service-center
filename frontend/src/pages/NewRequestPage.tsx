@@ -31,7 +31,6 @@ const initialValues: NewRequestValues = {
   plannedReadyOn: '',
   diagnosticsResult: '',
   issuedAt: '',
-  qualityRating: '',
 };
 
 interface ClientDraft {

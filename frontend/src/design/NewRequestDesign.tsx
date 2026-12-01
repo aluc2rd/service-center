@@ -25,7 +25,6 @@ export interface NewRequestValues {
   plannedReadyOn: string;
   diagnosticsResult: string;
   issuedAt: string;
-  qualityRating: string;
 }
 
 export type NewRequestErrors = Partial<Record<keyof NewRequestValues, string>>;
@@ -408,23 +407,6 @@ export default function NewRequestDesign({
                         }}
                       />
                       {errorFor(errors, 'issuedAt')}
-                    </label>
-
-                    <label className={`new-request-field${errors.qualityRating ? ' new-request-field--error' : ''}`}>
-                      <span className="new-request-label">Оценка качества</span>
-                      <select
-                        className="new-request-control"
-                        value={values.qualityRating}
-                        onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange({ qualityRating: event.target.value })}
-                      >
-                        <option value="">Не оценена</option>
-                        <option value="1">1 — очень плохо</option>
-                        <option value="2">2 — плохо</option>
-                        <option value="3">3 — удовлетворительно</option>
-                        <option value="4">4 — хорошо</option>
-                        <option value="5">5 — отлично</option>
-                      </select>
-                      {errorFor(errors, 'qualityRating')}
                     </label>
                   </div>
                 </>

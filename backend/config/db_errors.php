@@ -104,10 +104,6 @@ return [
             'field' => 'issued_at',
             'message' => 'Дата выдачи должна быть позже даты приёмки.',
         ],
-        'repair_order_quality_rating_check' => [
-            'field' => 'quality_rating',
-            'message' => 'Оценка качества должна быть от 1 до 5.',
-        ],
         'repair_order_client_id_fkey' => [
             'field' => 'client_id',
             'message' => 'Клиент не найден или уже удалён.',

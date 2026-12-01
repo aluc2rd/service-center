@@ -33,7 +33,6 @@ const emptyValues: NewRequestValues = {
   plannedReadyOn: '',
   diagnosticsResult: '',
   issuedAt: '',
-  qualityRating: '',
 };
 
 const toDateTimeLocal = (value: string | null): string => {
@@ -130,7 +129,6 @@ export default function EditRequestPage() {
       plannedReadyOn: order.planned_ready_on ? receivedDate(order.planned_ready_on) : '',
       diagnosticsResult: order.diagnostics_result ?? '',
       issuedAt: toDateTimeLocal(order.issued_at),
-      qualityRating: order.quality_rating ? String(order.quality_rating) : '',
     });
   }, [order]);
 
@@ -183,13 +181,6 @@ export default function EditRequestPage() {
       next.issuedAt = 'Дата выдачи должна быть позже даты приёмки.';
     }
 
-    if (values.qualityRating) {
-      const rating = Number(values.qualityRating);
-      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-        next.qualityRating = 'Оценка качества должна быть от 1 до 5.';
-      }
-    }
-
     return next;
   };
 
@@ -218,7 +209,6 @@ export default function EditRequestPage() {
       planned_ready_on: values.plannedReadyOn || null,
       diagnostics_result: values.diagnosticsResult.trim() || null,
       issued_at: values.issuedAt || null,
-      quality_rating: values.qualityRating ? Number(values.qualityRating) : null,
     };
 
     setSubmitting(true);
