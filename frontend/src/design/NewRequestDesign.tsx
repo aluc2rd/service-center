@@ -5,8 +5,10 @@ import type {
   DeviceListItem,
   DictionaryItem,
   EmployeeItem,
+  RepairOrderDetail,
 } from '../api/types';
 import SearchableSelect from '../components/SearchableSelect';
+import OrderDetailsSection from '../components/OrderDetailsSection';
 import './styles/appHeader.css';
 import './styles/newRequest.css';
 
@@ -31,6 +33,7 @@ export type NewRequestErrors = Partial<Record<keyof NewRequestValues, string>>;
 interface Props {
   mode?: 'create' | 'edit';
   orderNumber?: number;
+  order?: RepairOrderDetail;
   showCreateLinks?: boolean;
   values: NewRequestValues;
   errors: NewRequestErrors;
@@ -62,6 +65,7 @@ const errorFor = (errors: NewRequestErrors, key: keyof NewRequestValues) =>
 export default function NewRequestDesign({
   mode = 'create',
   orderNumber,
+  order,
   showCreateLinks = true,
   values,
   errors,
@@ -410,6 +414,7 @@ export default function NewRequestDesign({
               </button>
             </div>
           </form>
+          {mode === 'edit' && order ? <OrderDetailsSection order={order} /> : null}
         </main>
       </div>
     </div>

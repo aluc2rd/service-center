@@ -1,0 +1,119 @@
+.edit-details {
+  box-sizing: border-box;
+  margin: 18px 0 0;
+  padding: 24px;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.edit-details-title {
+  margin: 0 0 20px;
+  color: #262626;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.edit-details-block {
+  margin-top: 22px;
+}
+
+.edit-details-block:first-of-type {
+  margin-top: 0;
+}
+
+.edit-details-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.edit-details-heading h3 {
+  margin: 0;
+  color: #262626;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.edit-details-heading span {
+  color: #8c8c8c;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.edit-details-empty {
+  margin: 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: #fafafa;
+  color: #8c8c8c;
+  font-size: 13px;
+}
+
+.edit-details-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+}
+
+.edit-details-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #262626;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.edit-details-table th {
+  padding: 9px 10px;
+  background: #fafafa;
+  color: #8c8c8c;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.edit-details-table td {
+  padding: 10px;
+  border-top: 1px solid #f0f0f0;
+  vertical-align: top;
+}
+
+.edit-details-table th:not(:last-child),
+.edit-details-table td:not(:last-child) {
+  border-right: 1px solid #f5f5f5;
+}
+
+.edit-details-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px 22px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+.edit-details-total strong {
+  color: #262626;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .edit-details {
+    padding: 18px;
+  }
+
+  .edit-details-total {
+    justify-content: flex-start;
+  }
+}

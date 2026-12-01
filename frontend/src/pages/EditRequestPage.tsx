@@ -284,6 +284,7 @@ export default function EditRequestPage() {
     <NewRequestDesign
       mode="edit"
       orderNumber={order.number}
+      order={order}
       showCreateLinks={false}
       values={values}
       errors={errors}
