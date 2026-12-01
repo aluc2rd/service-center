@@ -146,6 +146,30 @@ class RepairOrderController extends Controller
         return response()->json(['data' => ['id' => $id]]);
     }
 
+    /** POST /api/repair-orders/{id}/issue — шаг 5: транзакционная выдача + работа. */
+    public function issue(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'work_type_id' => ['required', 'integer', 'exists:work_type,work_type_id'],
+            'performed_on' => ['required', 'date_format:Y-m-d'],
+            'actual_hours' => ['required', 'numeric', 'gt:0'],
+            'price_at_work' => ['required', 'numeric', 'min:0'],
+            'note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        try {
+            $order = $this->service->issueWithWork($id, $data);
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() === 'repair_order_not_found') {
+                return response()->json(['error' => 'Заявка не найдена'], 404);
+            }
+
+            throw $e;
+        }
+
+        return response()->json(['data' => $order]);
+    }
+
     /** GET /api/repair-orders/{id} — карточка заявки. */
     public function show(int $id): JsonResponse
     {

@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Repositories\RepairOrderRepository;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Бизнес-правила списка заявок: белый список сортировки,
@@ -69,6 +71,42 @@ class RepairOrderService
     public function update(int $repairOrderId, array $data): ?array
     {
         return $this->orders->update($repairOrderId, $data);
+    }
+
+    /**
+     * Шаг 5: одна транзакция — перевести заявку в «Выдана» и добавить работу.
+     * Если INSERT работы падает, UPDATE статуса откатывается.
+     * 40001/40P01 повторяем не более 3 раз с паузой.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>|null
+     */
+    public function issueWithWork(int $repairOrderId, array $data): ?array
+    {
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                return DB::transaction(function () use ($repairOrderId, $data): ?array {
+                    if ($this->orders->markIssued($repairOrderId) === 0) {
+                        throw new \RuntimeException('repair_order_not_found');
+                    }
+
+                    $this->orders->addPerformedWork($repairOrderId, $data);
+
+                    return $this->orders->find($repairOrderId);
+                });
+            } catch (QueryException $e) {
+                $sqlState = (string) ($e->errorInfo[0] ?? '');
+
+                if (in_array($sqlState, ['40001', '40P01'], true) && $attempt < 3) {
+                    usleep(100000 * $attempt);
+                    continue;
+                }
+
+                throw $e;
+            }
+        }
+
+        throw new \RuntimeException('Транзакция не выполнена после повторных попыток');
     }
 
     /** C4: связанные строки для диалога подтверждения. */

@@ -219,6 +219,45 @@ class RepairOrderRepository extends BaseRepository
     }
 
     /**
+     * Шаг 5: перевод заявки в статус «Выдана» с issued_at = now().
+     * Вызывается только внутри транзакции issueWithWork().
+     */
+    public function markIssued(int $repairOrderId): int
+    {
+        return DB::update(
+            "UPDATE repair_order
+             SET request_status_id = (
+                     SELECT request_status_id FROM request_status WHERE name = 'Выдана'
+                 ),
+                 issued_at = now()
+             WHERE repair_order_id = ?",
+            [$repairOrderId]
+        );
+    }
+
+    /**
+     * Шаг 5: INSERT выполненной работы в той же транзакции.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function addPerformedWork(int $repairOrderId, array $data): void
+    {
+        DB::insert(
+            'INSERT INTO performed_work
+                (repair_order_id, work_type_id, performed_on, actual_hours, price_at_work, note)
+             VALUES (?, ?, ?, ?, ?, ?)',
+            [
+                $repairOrderId,
+                $data['work_type_id'],
+                $data['performed_on'],
+                $data['actual_hours'],
+                $data['price_at_work'],
+                $data['note'] ?? null,
+            ]
+        );
+    }
+
+    /**
      * C4: подсчёт связанных строк. Каждый count(*) параметризован;
      * до DELETE данные могут измениться, поэтому 23503 всё равно обрабатывается.
      *

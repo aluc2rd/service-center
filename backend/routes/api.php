@@ -43,3 +43,6 @@ Route::patch('/repair-orders/{id}', [RepairOrderController::class, 'update'])->w
 // C4: preview и удаление заявки
 Route::get('/repair-orders/{id}/delete-preview', [RepairOrderController::class, 'deletePreview'])->whereNumber('id');
 Route::delete('/repair-orders/{id}', [RepairOrderController::class, 'destroy'])->whereNumber('id');
+
+// Шаг 5: транзакционная выдача заявки вместе с выполненной работой
+Route::post('/repair-orders/{id}/issue', [RepairOrderController::class, 'issue'])->whereNumber('id');
