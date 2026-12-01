@@ -1,8 +1,8 @@
-#main .delete-order-dialog {
+.delete-order-dialog {
   max-width: 560px;
 }
 
-#main .delete-order-record {
+.delete-order-record {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -15,27 +15,27 @@
   line-height: 1.5;
 }
 
-#main .delete-order-record p {
+.delete-order-record p {
   margin: 0;
 }
 
-#main .delete-order-consequences {
+.delete-order-consequences {
   margin: 0 0 14px;
   color: #262626;
   font-size: 13px;
   line-height: 1.5;
 }
 
-#main .delete-order-consequences p {
+.delete-order-consequences p {
   margin: 0 0 6px;
 }
 
-#main .delete-order-consequences ul {
+.delete-order-consequences ul {
   margin: 0;
   padding-left: 20px;
 }
 
-#main .delete-order-warning {
+.delete-order-warning {
   margin-top: 10px !important;
   padding: 8px 10px;
   border-left: 3px solid #faad14;
@@ -43,14 +43,14 @@
   color: #ad6800;
 }
 
-#main .delete-order-irreversible {
+.delete-order-irreversible {
   margin: 0;
   color: #cf1322;
   font-size: 13px;
   line-height: 1.5;
 }
 
-#main .delete-order-confirm {
+.delete-order-confirm {
   min-height: 36px;
   padding: 0 18px;
   border: 1px solid #ff4d4f;
@@ -63,12 +63,12 @@
   cursor: pointer;
 }
 
-#main .delete-order-confirm:hover {
+.delete-order-confirm:hover {
   border-color: #d9363e;
   background: #d9363e;
 }
 
-#main .delete-order-confirm:disabled {
+.delete-order-confirm:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
