@@ -23,6 +23,7 @@ const worksPartsTotal = (order) =>
 const paidTotal = (order) => Number(order?.totals?.paid_total ?? 0);
 const remaining = (order) => Math.max(worksPartsTotal(order) - paidTotal(order), 0);
 const lastPayment = (order) => order?.payments?.[order.payments.length - 1] ?? null;
+const capitalize = (value) => (value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : value);
 
 const STATUS_PALETTE = {
   1: { border: '#d9d9d9', background: '#fafafa', color: '#595959' },
@@ -66,14 +67,14 @@ export default function PaymentDesign({
   }));
 
   const methodOptions = [
-    { value: 'наличные', label: 'наличные' },
-    { value: 'карта', label: 'карта' },
-    { value: 'перевод', label: 'перевод' },
+    { value: 'наличные', label: 'Наличные' },
+    { value: 'карта', label: 'Карта' },
+    { value: 'перевод', label: 'Перевод' },
   ];
 
   const purposeOptions = [
-    { value: 'предоплата', label: 'предоплата' },
-    { value: 'окончательный расчёт', label: 'окончательный расчёт' },
+    { value: 'предоплата', label: 'Предоплата' },
+    { value: 'окончательный расчёт', label: 'Окончательный расчёт' },
   ];
 
   return (
@@ -205,7 +206,7 @@ export default function PaymentDesign({
                 <div className="framer-gwefa3" data-border="true" data-framer-name="Внесено ранее — значение">
                   <div className="framer-o9l0b5" data-framer-name="1 000 ₽ (предоплата, карта, 19.09.2026)" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                     <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#595959" }} className="framer-text">
-                      <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#595959" }} className="framer-text">{last ? `${rub(order?.totals.paid_total)} (${last.purpose}, ${last.payment_method}, ${formatDateOnly(last.paid_at)})` : 'Платежей не было'}</span>
+                      <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#595959" }} className="framer-text">{last ? `${rub(order?.totals.paid_total)} (${capitalize(last.purpose)}, ${capitalize(last.payment_method)}, ${formatDateOnly(last.paid_at)})` : 'Платежей не было'}</span>
                     </p>
                   </div>
                 </div>
@@ -416,12 +417,12 @@ export default function PaymentDesign({
                     </div>
                     <div className="framer-dnsfkd" data-framer-name={payment.payment_method} data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                       <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
-                        <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{payment.payment_method}</span>
+                        <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{capitalize(payment.payment_method)}</span>
                       </p>
                     </div>
                     <div className="framer-4qyac2" data-framer-name={payment.purpose} data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                       <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
-                        <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{payment.purpose}</span>
+                        <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{capitalize(payment.purpose)}</span>
                       </p>
                     </div>
                     <div className="framer-kgodvn" data-framer-name={payment.employee?.full_name ?? '—'} data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
