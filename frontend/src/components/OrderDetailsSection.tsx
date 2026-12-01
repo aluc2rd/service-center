@@ -235,8 +235,18 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
                 <span>Работа</span>
                 <select
                   value={editor.draft.work_type_id}
-                  onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, work_type_id: event.target.value } })}
+                  onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+                    const workType = workTypes.find((item) => String(item.id) === event.target.value);
+                    setEditor({
+                      ...editor,
+                      draft: {
+                        ...editor.draft,
+                        work_type_id: event.target.value,
+                        price_at_work: workType?.price ?? editor.draft.price_at_work,
+                        actual_hours: workType?.norm_hours ?? editor.draft.actual_hours,
+                      },
+                    });
+                  }}
                 >
                   <option value="">Выберите работу</option>
                   {workTypes.map((workType) => (
@@ -494,8 +504,17 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
                 <span>Запчасть</span>
                 <select
                   value={editor.draft.part_id}
-                  onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, part_id: event.target.value } })}
+                  onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+                    const part = parts.find((item) => String(item.id) === event.target.value);
+                    setEditor({
+                      ...editor,
+                      draft: {
+                        ...editor.draft,
+                        part_id: event.target.value,
+                        price_at_install: part?.price ?? editor.draft.price_at_install,
+                      },
+                    });
+                  }}
                 >
                   <option value="">Выберите запчасть</option>
                   {parts.map((part) => (
