@@ -263,6 +263,7 @@
 
 .new-request-modal-card {
   box-sizing: border-box;
+  position: relative;
   width: 100%;
   max-width: 570px;
   padding: 24px;
@@ -271,8 +272,32 @@
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
 }
 
+.new-request-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8c8c8c;
+  font-family: Arial, sans-serif;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.new-request-modal-close:hover {
+  color: #262626;
+}
+
 .new-request-modal-card h2 {
   margin: 0 0 18px;
+  padding-right: 32px;
   color: #262626;
   font-size: 18px;
   font-weight: 600;
@@ -280,9 +305,25 @@
 }
 
 .new-request-modal-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.new-request-error-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1677ff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.new-request-error-link:hover {
+  text-decoration: underline;
 }
 
 .new-request-modal-grid .new-request-field--wide {

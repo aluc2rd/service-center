@@ -137,6 +137,10 @@ export default function NewRequestPage() {
     [deviceModels, deviceDraft.modelId],
   );
 
+  const matchedClient = clients.find(
+    (client) => client.email.toLowerCase() === clientDraft.email.trim().toLowerCase(),
+  );
+
   useEffect(() => {
     let cancelled = false;
 
@@ -418,8 +422,21 @@ export default function NewRequestPage() {
       {clientOpen ? (
         <div className="new-request-modal" role="dialog" aria-modal="true" aria-labelledby="client-modal-title">
           <div className="new-request-modal-card">
+            <button
+              type="button"
+              className="new-request-modal-close"
+              onClick={() => setClientOpen(false)}
+              aria-label="Закрыть"
+              disabled={clientSaving}
+            >
+              ×
+            </button>
             <h2 id="client-modal-title">Зарегистрировать нового клиента</h2>
-            {clientError ? <div className="new-request-banner" role="alert">{clientError}</div> : null}
+            {Object.values(clientErrors).find(Boolean) || clientError ? (
+              <div className="new-request-banner" role="alert">
+                {Object.values(clientErrors).find(Boolean) ?? clientError}
+              </div>
+            ) : null}
 
             <div className="new-request-modal-grid">
               <label className={`new-request-field new-request-field--wide${clientErrors.email ? ' new-request-field--error' : ''}`}>
@@ -431,6 +448,18 @@ export default function NewRequestPage() {
                   placeholder="a.petrov@mail.ru"
                 />
                 {errorText(clientErrors, 'email')}
+                {clientErrors.email && matchedClient ? (
+                  <button
+                    type="button"
+                    className="new-request-error-link"
+                    onClick={() => {
+                      updateValues({ clientId: String(matchedClient.id) });
+                      setClientOpen(false);
+                    }}
+                  >
+                    Перейти к найденной записи
+                  </button>
+                ) : null}
               </label>
 
               <label className={`new-request-field${clientErrors.last_name ? ' new-request-field--error' : ''}`}>
@@ -470,6 +499,7 @@ export default function NewRequestPage() {
                   onChange={(event) => setClientDraft((p) => ({ ...p, phone: event.target.value }))}
                   placeholder="+7 (___) ___-__-__"
                 />
+                <span className="new-request-hint">Формат: +7 и 10 цифр</span>
                 {errorText(clientErrors, 'phone')}
               </label>
 
@@ -485,7 +515,7 @@ export default function NewRequestPage() {
 
               <label className="new-request-field new-request-field--wide">
                 <span className="new-request-label">Дата регистрации</span>
-                <input className="new-request-control" value="Автоматически при сохранении" readOnly aria-readonly="true" />
+                <input className="new-request-control" value="Подставляется автоматически при сохранении" readOnly aria-readonly="true" />
               </label>
             </div>
 
@@ -504,10 +534,34 @@ export default function NewRequestPage() {
       {deviceOpen ? (
         <div className="new-request-modal" role="dialog" aria-modal="true" aria-labelledby="device-modal-title">
           <div className="new-request-modal-card">
+            <button
+              type="button"
+              className="new-request-modal-close"
+              onClick={() => setDeviceOpen(false)}
+              aria-label="Закрыть"
+              disabled={deviceSaving}
+            >
+              ×
+            </button>
             <h2 id="device-modal-title">Добавить устройство</h2>
-            {deviceError ? <div className="new-request-banner" role="alert">{deviceError}</div> : null}
+            {Object.values(deviceErrors).find(Boolean) || deviceError ? (
+              <div className="new-request-banner" role="alert">
+                {Object.values(deviceErrors).find(Boolean) ?? deviceError}
+              </div>
+            ) : null}
 
             <div className="new-request-modal-grid">
+              <label className="new-request-field">
+                <span className="new-request-label">Серийный номер</span>
+                <input
+                  className="new-request-control"
+                  value={deviceDraft.serialNumber}
+                  onChange={(event) => setDeviceDraft((p) => ({ ...p, serialNumber: event.target.value }))}
+                  placeholder="оставьте пустым, если номер не читается"
+                />
+                <span className="new-request-hint">Если номер не читается, можно оставить пустым — таких устройств может быть несколько</span>
+              </label>
+
               <label className={`new-request-field${deviceErrors.typeId ? ' new-request-field--error' : ''}`}>
                 <span className="new-request-label">{required('Тип устройства')}</span>
                 <select
@@ -544,16 +598,6 @@ export default function NewRequestPage() {
                 {errorText(deviceErrors, 'modelId')}
               </label>
 
-              <label className="new-request-field">
-                <span className="new-request-label">Серийный номер</span>
-                <input
-                  className="new-request-control"
-                  value={deviceDraft.serialNumber}
-                  onChange={(event) => setDeviceDraft((p) => ({ ...p, serialNumber: event.target.value }))}
-                  placeholder="Можно оставить пустым"
-                />
-              </label>
-
               <label className={`new-request-field${deviceErrors.producedYear ? ' new-request-field--error' : ''}`}>
                 <span className="new-request-label">Год выпуска</span>
                 <input
@@ -564,6 +608,7 @@ export default function NewRequestPage() {
                   onChange={(event) => setDeviceDraft((p) => ({ ...p, producedYear: event.target.value }))}
                   placeholder="не ранее 1990"
                 />
+                <span className="new-request-hint">Не ранее 1990</span>
                 {errorText(deviceErrors, 'producedYear')}
               </label>
 

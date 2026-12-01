@@ -2,6 +2,33 @@
   max-width: 560px;
 }
 
+.delete-order-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.delete-order-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #ff4d4f;
+  border-radius: 50%;
+  color: #ff4d4f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.delete-order-restrict-hint {
+  margin: 0 0 8px;
+  color: #8c8c8c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .delete-order-record {
   display: flex;
   flex-direction: column;
@@ -19,8 +46,19 @@
   margin: 0;
 }
 
+.delete-order-question {
+  margin: 0 0 14px;
+  color: #262626;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
 .delete-order-consequences {
   margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #ffe58f;
+  border-radius: 6px;
+  background: #fffbe6;
   color: #262626;
   font-size: 13px;
   line-height: 1.5;

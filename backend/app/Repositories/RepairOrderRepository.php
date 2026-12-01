@@ -271,15 +271,28 @@ class RepairOrderRepository extends BaseRepository
                 (SELECT COUNT(*) FROM performed_work WHERE repair_order_id = ?) AS performed_work,
                 (SELECT COUNT(*) FROM installed_part WHERE repair_order_id = ?) AS installed_part,
                 (SELECT COUNT(*) FROM payment WHERE repair_order_id = ?) AS payment,
-                (SELECT COUNT(*) FROM repair_order WHERE primary_order_id = ?) AS warranty_orders',
-            [$repairOrderId, $repairOrderId, $repairOrderId, $repairOrderId]
+                (SELECT COUNT(*) FROM repair_order WHERE primary_order_id = ?) AS warranty_orders,
+                COALESCE((SELECT SUM(amount) FROM payment WHERE repair_order_id = ?), 0) AS payment_total,
+                COALESCE((
+                    SELECT json_agg(w.repair_order_id ORDER BY w.repair_order_id)
+                    FROM repair_order w
+                    WHERE w.primary_order_id = ?
+                ), \'[]\'::json) AS warranty_numbers',
+            [$repairOrderId, $repairOrderId, $repairOrderId, $repairOrderId, $repairOrderId, $repairOrderId]
         );
+
+        $warrantyNumbers = json_decode((string) $row->warranty_numbers, true);
+        if (! is_array($warrantyNumbers)) {
+            $warrantyNumbers = [];
+        }
 
         return [
             'performed_work' => (int) $row->performed_work,
             'installed_part' => (int) $row->installed_part,
             'payment' => (int) $row->payment,
+            'payment_total' => $this->money($row->payment_total),
             'warranty_orders' => (int) $row->warranty_orders,
+            'warranty_numbers' => array_map('intval', $warrantyNumbers),
         ];
     }
 

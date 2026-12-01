@@ -56,7 +56,9 @@ export interface DeletePreview {
     performed_work: number;
     installed_part: number;
     payment: number;
+    payment_total: string;
     warranty_orders: number;
+    warranty_numbers: number[];
   };
 }
 
