@@ -2,6 +2,7 @@
 import './styles/fonts.css';
 import './styles/indexE8.css';
 import './styles/controls.css';
+import './styles/newRequest.css';
 import './styles/e8Controls.css';
 import { formatDate, formatDateOnly } from '../utils/formatters';
 
@@ -251,9 +252,9 @@ export default function PaymentDesign({
                     <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">Сотрудник, принявший оплату *</span>
                   </p>
                 </div>
-                <div className="framer-1lx9i8s" data-border="true" data-framer-name="Сотрудник, принявший оплату * — значение">
+                <div className="framer-1lx9i8s e8-field" data-border="true" data-framer-name="Сотрудник, принявший оплату * — значение">
                   <select
-                    className="e8-control"
+                    className="new-request-control"
                     value={employeeId}
                     onChange={(event) => onEmployeeChange?.(event.target.value)}
                     disabled={saving}
@@ -272,9 +273,9 @@ export default function PaymentDesign({
                     <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">Сумма, ₽ *</span>
                   </p>
                 </div>
-                <div className="framer-nimz7t" data-border="true" data-framer-name="Сумма, ₽ * — значение">
+                <div className="framer-nimz7t e8-field" data-border="true" data-framer-name="Сумма, ₽ * — значение">
                   <input
-                    className="e8-control"
+                    className="new-request-control"
                     type="number"
                     min="0.01"
                     step="0.01"
@@ -296,9 +297,9 @@ export default function PaymentDesign({
                     <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">Способ оплаты *</span>
                   </p>
                 </div>
-                <div className="framer-1mfm1y7" data-border="true" data-framer-name="Способ оплаты * — значение">
+                <div className="framer-1mfm1y7 e8-field" data-border="true" data-framer-name="Способ оплаты * — значение">
                   <select
-                    className="e8-control"
+                    className="new-request-control"
                     value={paymentMethod}
                     onChange={(event) => onPaymentMethodChange?.(event.target.value)}
                     disabled={saving}
@@ -316,9 +317,9 @@ export default function PaymentDesign({
                     <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">Назначение платежа *</span>
                   </p>
                 </div>
-                <div className="framer-1zai1o" data-border="true" data-framer-name="Назначение платежа * — значение">
+                <div className="framer-1zai1o e8-field" data-border="true" data-framer-name="Назначение платежа * — значение">
                   <select
-                    className="e8-control"
+                    className="new-request-control"
                     value={purpose}
                     onChange={(event) => onPurposeChange?.(event.target.value)}
                     disabled={saving}
