@@ -391,9 +391,21 @@ export default function NewRequestDesign({
                       <span className="new-request-label">Дата и время выдачи</span>
                       <input
                         type="datetime-local"
-                        className="new-request-control"
+                        className={`new-request-control new-request-date-input${errors.issuedAt ? ' new-request-control--error' : ''}`}
                         value={values.issuedAt}
                         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange({ issuedAt: event.target.value })}
+                        onClick={(event) => {
+                          const input = event.currentTarget;
+                          if (typeof input.showPicker === 'function') {
+                            try {
+                              input.showPicker();
+                            } catch {
+                              input.focus();
+                            }
+                          } else {
+                            input.focus();
+                          }
+                        }}
                       />
                       {errorFor(errors, 'issuedAt')}
                     </label>
