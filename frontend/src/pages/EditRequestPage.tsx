@@ -64,7 +64,7 @@ export default function EditRequestPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const numericId = Number(id);
-  const { order, loading: orderLoading, error: orderError } = useRepairOrder(id);
+  const { order, loading: orderLoading, error: orderError, refresh } = useRepairOrder(id);
 
   const [values, setValues] = useState<NewRequestValues>(emptyValues);
   const [errors, setErrors] = useState<NewRequestErrors>({});
@@ -254,7 +254,7 @@ export default function EditRequestPage() {
     }
   };
 
-  if (orderLoading || dictionariesLoading) {
+  if ((orderLoading && !order) || dictionariesLoading) {
     return (
       <div id="main">
         <div className="new-request-page">
@@ -298,6 +298,7 @@ export default function EditRequestPage() {
       onChange={updateValues}
       onSubmit={submit}
       onCancel={() => navigate('/')}
+      onOrderChanged={refresh}
       onOpenStatistics={() => navigate('/statistics')}
       onOpenClientModal={() => undefined}
       onOpenDeviceModal={() => undefined}

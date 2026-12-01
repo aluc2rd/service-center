@@ -46,6 +46,29 @@ export interface UpdateRepairOrderPayload extends CreateRepairOrderPayload {
   quality_rating?: number | null;
 }
 
+export interface WorkPayload {
+  work_type_id: number;
+  performed_on: string;
+  actual_hours: number;
+  price_at_work: number;
+  note?: string | null;
+}
+
+export interface PartPayload {
+  part_id: number;
+  qty: number;
+  price_at_install: number;
+  installed_on: string;
+}
+
+export interface PaymentPayload {
+  employee_id: number;
+  amount: number;
+  payment_method: string;
+  purpose: string;
+  paid_at?: string | null;
+}
+
 export interface DeletePreview {
   id: number;
   number: number;
@@ -133,6 +156,84 @@ export const repairOrdersApi = {
     );
 
     return data.data;
+  },
+
+  addWork: async (id: number, payload: WorkPayload): Promise<RepairOrderDetail> => {
+    const { data } = await apiClient.post<{ data: RepairOrderDetail }>(
+      `/repair-orders/${id}/works`,
+      payload,
+    );
+
+    return data.data;
+  },
+
+  updateWork: async (
+    id: number,
+    oldWorkTypeId: number,
+    payload: WorkPayload,
+  ): Promise<RepairOrderDetail> => {
+    const { data } = await apiClient.patch<{ data: RepairOrderDetail }>(
+      `/repair-orders/${id}/works/${oldWorkTypeId}`,
+      payload,
+    );
+
+    return data.data;
+  },
+
+  deleteWork: async (id: number, workTypeId: number): Promise<void> => {
+    await apiClient.delete(`/repair-orders/${id}/works/${workTypeId}`);
+  },
+
+  addPart: async (id: number, payload: PartPayload): Promise<RepairOrderDetail> => {
+    const { data } = await apiClient.post<{ data: RepairOrderDetail }>(
+      `/repair-orders/${id}/parts`,
+      payload,
+    );
+
+    return data.data;
+  },
+
+  updatePart: async (
+    id: number,
+    oldPartId: number,
+    payload: PartPayload,
+  ): Promise<RepairOrderDetail> => {
+    const { data } = await apiClient.patch<{ data: RepairOrderDetail }>(
+      `/repair-orders/${id}/parts/${oldPartId}`,
+      payload,
+    );
+
+    return data.data;
+  },
+
+  deletePart: async (id: number, partId: number): Promise<void> => {
+    await apiClient.delete(`/repair-orders/${id}/parts/${partId}`);
+  },
+
+  addPayment: async (id: number, payload: PaymentPayload): Promise<RepairOrderDetail> => {
+    const { data } = await apiClient.post<{ data: RepairOrderDetail }>(
+      `/repair-orders/${id}/payments`,
+      payload,
+    );
+
+    return data.data;
+  },
+
+  updatePayment: async (
+    id: number,
+    paymentId: number,
+    payload: PaymentPayload,
+  ): Promise<RepairOrderDetail> => {
+    const { data } = await apiClient.patch<{ data: RepairOrderDetail }>(
+      `/repair-orders/${id}/payments/${paymentId}`,
+      payload,
+    );
+
+    return data.data;
+  },
+
+  deletePayment: async (id: number, paymentId: number): Promise<void> => {
+    await apiClient.delete(`/repair-orders/${id}/payments/${paymentId}`);
   },
 
   getDeletePreview: async (id: number): Promise<DeletePreview> => {

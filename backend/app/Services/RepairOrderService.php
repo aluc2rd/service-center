@@ -121,6 +121,73 @@ class RepairOrderService
         return $this->orders->delete($repairOrderId);
     }
 
+    /** E5: добавить работу и вернуть обновлённую заявку. */
+    public function addWork(int $repairOrderId, array $data): ?array
+    {
+        $this->orders->addPerformedWork($repairOrderId, $data);
+
+        return $this->orders->find($repairOrderId);
+    }
+
+    /** E5: заменить работу по старому ключу. */
+    public function replaceWork(int $repairOrderId, int $oldWorkTypeId, array $data): ?array
+    {
+        if (! $this->orders->replacePerformedWork($repairOrderId, $oldWorkTypeId, $data)) {
+            return null;
+        }
+
+        return $this->orders->find($repairOrderId);
+    }
+
+    public function deleteWork(int $repairOrderId, int $workTypeId): bool
+    {
+        return $this->orders->deletePerformedWork($repairOrderId, $workTypeId);
+    }
+
+    /** E5: добавить запчасть и вернуть обновлённую заявку. */
+    public function addPart(int $repairOrderId, array $data): ?array
+    {
+        $this->orders->addInstalledPart($repairOrderId, $data);
+
+        return $this->orders->find($repairOrderId);
+    }
+
+    public function replacePart(int $repairOrderId, int $oldPartId, array $data): ?array
+    {
+        if (! $this->orders->replaceInstalledPart($repairOrderId, $oldPartId, $data)) {
+            return null;
+        }
+
+        return $this->orders->find($repairOrderId);
+    }
+
+    public function deletePart(int $repairOrderId, int $partId): bool
+    {
+        return $this->orders->deleteInstalledPart($repairOrderId, $partId);
+    }
+
+    /** E5: добавить платёж и вернуть обновлённую заявку. */
+    public function addPayment(int $repairOrderId, array $data): ?array
+    {
+        $this->orders->addPayment($repairOrderId, $data);
+
+        return $this->orders->find($repairOrderId);
+    }
+
+    public function replacePayment(int $repairOrderId, int $paymentId, array $data): ?array
+    {
+        if (! $this->orders->replacePayment($repairOrderId, $paymentId, $data)) {
+            return null;
+        }
+
+        return $this->orders->find($repairOrderId);
+    }
+
+    public function deletePayment(int $repairOrderId, int $paymentId): bool
+    {
+        return $this->orders->deletePayment($repairOrderId, $paymentId);
+    }
+
     /** @return array<string, mixed>|null */
     public function find(int $repairOrderId): ?array
     {

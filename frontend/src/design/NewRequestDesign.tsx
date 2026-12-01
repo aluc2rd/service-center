@@ -47,6 +47,7 @@ interface Props {
   onChange: (patch: Partial<NewRequestValues>) => void;
   onSubmit: () => void;
   onCancel: () => void;
+  onOrderChanged?: () => void;
   onOpenStatistics: () => void;
   onOpenClientModal: () => void;
   onOpenDeviceModal: () => void;
@@ -79,6 +80,7 @@ export default function NewRequestDesign({
   onChange,
   onSubmit,
   onCancel,
+  onOrderChanged,
   onOpenStatistics,
   onOpenClientModal,
   onOpenDeviceModal,
@@ -423,7 +425,9 @@ export default function NewRequestDesign({
               </p>
             </section>
 
-            {mode === 'edit' && order ? <OrderDetailsSection order={order} /> : null}
+            {mode === 'edit' && order ? (
+              <OrderDetailsSection order={order} employees={employees} onChanged={onOrderChanged ?? (() => undefined)} />
+            ) : null}
 
             <div className="new-request-actions">
               <button type="submit" className="new-request-primary" disabled={submitting}>

@@ -193,6 +193,15 @@ export interface WorkTypeItem {
   warranty_days: number;
 }
 
+export interface PartItem {
+  id: number;
+  article: string;
+  name: string;
+  price: string;
+  stock_qty: number;
+  warranty_days: number | null;
+}
+
 /** Итоги периода для экрана статистики (GET /repair-orders/stats). */
 export interface RepairOrderStatsTotals {
   orders: number;

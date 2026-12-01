@@ -3,7 +3,9 @@
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\PartController;
 use App\Http\Controllers\RepairOrderController;
+use App\Http\Controllers\RepairOrderDetailsController;
 use App\Http\Controllers\RequestStatusController;
 use App\Http\Controllers\WorkTypeController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +35,7 @@ Route::get('/device-models', [DeviceController::class, 'models']);
 Route::get('/employees', [\App\Http\Controllers\EmployeeController::class, 'index']);
 Route::get('/request-statuses', [RequestStatusController::class, 'index']);
 Route::get('/work-types', [WorkTypeController::class, 'index']);
+Route::get('/parts', [PartController::class, 'index']);
 
 // C2: добавление заявки
 Route::post('/repair-orders', [RepairOrderController::class, 'store']);
@@ -46,3 +49,16 @@ Route::delete('/repair-orders/{id}', [RepairOrderController::class, 'destroy'])-
 
 // Шаг 5: транзакционная выдача заявки вместе с выполненной работой
 Route::post('/repair-orders/{id}/issue', [RepairOrderController::class, 'issue'])->whereNumber('id');
+
+// E5: работы, запчасти и оплата состава заявки
+Route::post('/repair-orders/{id}/works', [RepairOrderDetailsController::class, 'addWork'])->whereNumber('id');
+Route::patch('/repair-orders/{id}/works/{workTypeId}', [RepairOrderDetailsController::class, 'updateWork'])->whereNumber(['id', 'workTypeId']);
+Route::delete('/repair-orders/{id}/works/{workTypeId}', [RepairOrderDetailsController::class, 'deleteWork'])->whereNumber(['id', 'workTypeId']);
+
+Route::post('/repair-orders/{id}/parts', [RepairOrderDetailsController::class, 'addPart'])->whereNumber('id');
+Route::patch('/repair-orders/{id}/parts/{partId}', [RepairOrderDetailsController::class, 'updatePart'])->whereNumber(['id', 'partId']);
+Route::delete('/repair-orders/{id}/parts/{partId}', [RepairOrderDetailsController::class, 'deletePart'])->whereNumber(['id', 'partId']);
+
+Route::post('/repair-orders/{id}/payments', [RepairOrderDetailsController::class, 'addPayment'])->whereNumber('id');
+Route::patch('/repair-orders/{id}/payments/{paymentId}', [RepairOrderDetailsController::class, 'updatePayment'])->whereNumber(['id', 'paymentId']);
+Route::delete('/repair-orders/{id}/payments/{paymentId}', [RepairOrderDetailsController::class, 'deletePayment'])->whereNumber(['id', 'paymentId']);

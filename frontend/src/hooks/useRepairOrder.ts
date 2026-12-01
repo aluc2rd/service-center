@@ -6,6 +6,7 @@ interface UseRepairOrderResult {
   order: RepairOrderDetail | null;
   loading: boolean;
   error: string | null;
+  refresh: () => void;
 }
 
 const resolveErrorMessage = (error: unknown): string => {
@@ -21,6 +22,7 @@ export function useRepairOrder(id: string | undefined): UseRepairOrderResult {
   const [order, setOrder] = useState<RepairOrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshToken, setRefreshToken] = useState(0);
 
   useEffect(() => {
     const numericId = Number(id);
@@ -59,7 +61,12 @@ export function useRepairOrder(id: string | undefined): UseRepairOrderResult {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, refreshToken]);
 
-  return { order, loading, error };
+  return {
+    order,
+    loading,
+    error,
+    refresh: () => setRefreshToken((value) => value + 1),
+  };
 }

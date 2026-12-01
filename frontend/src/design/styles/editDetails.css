@@ -1,11 +1,12 @@
 .edit-details {
   box-sizing: border-box;
-  margin: 18px 0 0;
-  padding: 24px;
-  border: 1px solid #f0f0f0;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin: 22px 0 0;
+  padding: 22px 0 0;
+  border: 0;
+  border-top: 1px solid #f0f0f0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .edit-details-title {
@@ -44,6 +45,112 @@
   color: #8c8c8c;
   font-size: 12px;
   white-space: nowrap;
+}
+
+.edit-details-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.edit-details-add {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1677ff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.edit-details-add:hover {
+  text-decoration: underline;
+}
+
+.edit-details-editor {
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid #bae0ff;
+  border-radius: 6px;
+  background: #f0f8ff;
+}
+
+.edit-details-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.edit-details-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  color: #595959;
+  font-size: 11px;
+}
+
+.edit-details-field--wide {
+  grid-column: span 2;
+}
+
+.edit-details-field input,
+.edit-details-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 7px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background: #fff;
+  color: #262626;
+  font: inherit;
+  font-size: 12px;
+}
+
+.edit-details-editor-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.edit-details-editor-actions .new-request-primary,
+.edit-details-editor-actions .new-request-secondary {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.edit-details-actions {
+  white-space: nowrap;
+}
+
+.edit-details-action {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1677ff;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.edit-details-action + .edit-details-action {
+  margin-left: 8px;
+}
+
+.edit-details-action--danger {
+  color: #ff4d4f;
+}
+
+.edit-details-action:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .edit-details-editor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .edit-details-empty {

@@ -258,6 +258,124 @@ class RepairOrderRepository extends BaseRepository
         );
     }
 
+    /** Удаление работы по составному ключу; false — строки уже нет. */
+    public function deletePerformedWork(int $repairOrderId, int $workTypeId): bool
+    {
+        return DB::delete(
+            'DELETE FROM performed_work WHERE repair_order_id = ? AND work_type_id = ?',
+            [$repairOrderId, $workTypeId]
+        ) > 0;
+    }
+
+    /**
+     * Редактирование работы: DELETE + INSERT в одной транзакции.
+     * Роль имеет INSERT/DELETE на performed_work, отдельный UPDATE не нужен.
+     */
+    public function replacePerformedWork(int $repairOrderId, int $oldWorkTypeId, array $data): bool
+    {
+        return DB::transaction(function () use ($repairOrderId, $oldWorkTypeId, $data): bool {
+            $deleted = DB::delete(
+                'DELETE FROM performed_work WHERE repair_order_id = ? AND work_type_id = ?',
+                [$repairOrderId, $oldWorkTypeId]
+            );
+
+            if ($deleted === 0) {
+                return false;
+            }
+
+            $this->addPerformedWork($repairOrderId, $data);
+
+            return true;
+        });
+    }
+
+    public function addInstalledPart(int $repairOrderId, array $data): void
+    {
+        DB::insert(
+            'INSERT INTO installed_part
+                (repair_order_id, part_id, qty, price_at_install, installed_on)
+             VALUES (?, ?, ?, ?, ?)',
+            [
+                $repairOrderId,
+                $data['part_id'],
+                $data['qty'],
+                $data['price_at_install'],
+                $data['installed_on'],
+            ]
+        );
+    }
+
+    public function deleteInstalledPart(int $repairOrderId, int $partId): bool
+    {
+        return DB::delete(
+            'DELETE FROM installed_part WHERE repair_order_id = ? AND part_id = ?',
+            [$repairOrderId, $partId]
+        ) > 0;
+    }
+
+    /** Редактирование запчасти: DELETE + INSERT в одной транзакции. */
+    public function replaceInstalledPart(int $repairOrderId, int $oldPartId, array $data): bool
+    {
+        return DB::transaction(function () use ($repairOrderId, $oldPartId, $data): bool {
+            $deleted = DB::delete(
+                'DELETE FROM installed_part WHERE repair_order_id = ? AND part_id = ?',
+                [$repairOrderId, $oldPartId]
+            );
+
+            if ($deleted === 0) {
+                return false;
+            }
+
+            $this->addInstalledPart($repairOrderId, $data);
+
+            return true;
+        });
+    }
+
+    public function addPayment(int $repairOrderId, array $data): void
+    {
+        DB::insert(
+            'INSERT INTO payment
+                (repair_order_id, employee_id, paid_at, amount, payment_method, purpose)
+             VALUES (?, ?, COALESCE(?::timestamptz, now()), ?, ?, ?)',
+            [
+                $repairOrderId,
+                $data['employee_id'],
+                $data['paid_at'] ?? null,
+                $data['amount'],
+                $data['payment_method'],
+                $data['purpose'],
+            ]
+        );
+    }
+
+    public function deletePayment(int $repairOrderId, int $paymentId): bool
+    {
+        return DB::delete(
+            'DELETE FROM payment WHERE repair_order_id = ? AND payment_id = ?',
+            [$repairOrderId, $paymentId]
+        ) > 0;
+    }
+
+    /** Редактирование платежа: DELETE + INSERT в одной транзакции. */
+    public function replacePayment(int $repairOrderId, int $paymentId, array $data): bool
+    {
+        return DB::transaction(function () use ($repairOrderId, $paymentId, $data): bool {
+            $deleted = DB::delete(
+                'DELETE FROM payment WHERE repair_order_id = ? AND payment_id = ?',
+                [$repairOrderId, $paymentId]
+            );
+
+            if ($deleted === 0) {
+                return false;
+            }
+
+            $this->addPayment($repairOrderId, $data);
+
+            return true;
+        });
+    }
+
     /**
      * C4: подсчёт связанных строк. Каждый count(*) параметризован;
      * до DELETE данные могут измениться, поэтому 23503 всё равно обрабатывается.
