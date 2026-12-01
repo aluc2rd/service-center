@@ -272,6 +272,7 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                   <th>Дата</th>
                   <th>Часы</th>
                   <th>Цена</th>
+                  <th>Гарантия</th>
                   <th>Примечание</th>
                   <th>Действия</th>
                 </tr>
@@ -283,6 +284,11 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                     <td>{formatDateOnly(work.performed_on)}</td>
                     <td>{work.actual_hours ?? '—'}</td>
                     <td>{rub(work.price)}</td>
+                    <td>
+                      {work.warranty_days
+                        ? `${work.warranty_days} дн., до ${formatDateOnly(work.warranty_until)}`
+                        : '—'}
+                    </td>
                     <td>{work.note || '—'}</td>
                     <td className="edit-details-actions">
                       <button
@@ -438,6 +444,7 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                   <th>Цена</th>
                   <th>Дата</th>
                   <th>Сумма</th>
+                  <th>Гарантия</th>
                   <th>Действия</th>
                 </tr>
               </thead>
@@ -450,6 +457,11 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                     <td>{rub(part.price)}</td>
                     <td>{formatDateOnly(part.installed_on)}</td>
                     <td>{rub(part.total)}</td>
+                    <td>
+                      {part.warranty_days
+                        ? `${part.warranty_days} дн., до ${formatDateOnly(part.warranty_until)}`
+                        : '—'}
+                    </td>
                     <td className="edit-details-actions">
                       <button
                         type="button"

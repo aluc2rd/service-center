@@ -210,10 +210,13 @@ CREATE TABLE performed_work
     actual_hours    numeric(4,2),
     price_at_work   numeric(10,2) NOT NULL,
     note            text,
+    warranty_days   integer       NOT NULL DEFAULT 0,
+    warranty_until  date,
 
     CONSTRAINT performed_work_pkey PRIMARY KEY (repair_order_id, work_type_id),
     CONSTRAINT performed_work_actual_hours_check CHECK (actual_hours > 0),
     CONSTRAINT performed_work_price_at_work_check CHECK (price_at_work >= 0),
+    CONSTRAINT performed_work_warranty_days_check CHECK (warranty_days >= 0),
 
     -- часть целого: строка работы не существует без заявки
     CONSTRAINT performed_work_repair_order_id_fkey FOREIGN KEY (repair_order_id)
@@ -230,10 +233,13 @@ CREATE TABLE installed_part
     qty             integer       NOT NULL,
     price_at_install numeric(10,2) NOT NULL,
     installed_on    date          NOT NULL,
+    warranty_days   integer       NOT NULL DEFAULT 0,
+    warranty_until  date,
 
     CONSTRAINT installed_part_pkey PRIMARY KEY (repair_order_id, part_id),
     CONSTRAINT installed_part_qty_check CHECK (qty > 0),
     CONSTRAINT installed_part_price_at_install_check CHECK (price_at_install >= 0),
+    CONSTRAINT installed_part_warranty_days_check CHECK (warranty_days >= 0),
 
     -- часть целого: строка списания не существует без заявки
     CONSTRAINT installed_part_repair_order_id_fkey FOREIGN KEY (repair_order_id)

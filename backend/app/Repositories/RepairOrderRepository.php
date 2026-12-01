@@ -245,15 +245,19 @@ class RepairOrderRepository extends BaseRepository
     {
         DB::insert(
             'INSERT INTO performed_work
-                (repair_order_id, work_type_id, performed_on, actual_hours, price_at_work, note)
-             VALUES (?, ?, ?, ?, ?, ?)',
+                (repair_order_id, work_type_id, performed_on, actual_hours, price_at_work, note,
+                 warranty_days, warranty_until)
+             SELECT ?, wt.work_type_id, ?, ?, ?, ?, wt.warranty_days, ?::date + wt.warranty_days
+             FROM work_type wt
+             WHERE wt.work_type_id = ?',
             [
                 $repairOrderId,
-                $data['work_type_id'],
                 $data['performed_on'],
                 $data['actual_hours'],
                 $data['price_at_work'],
                 $data['note'] ?? null,
+                $data['performed_on'],
+                $data['work_type_id'],
             ]
         );
     }
@@ -293,14 +297,18 @@ class RepairOrderRepository extends BaseRepository
     {
         DB::insert(
             'INSERT INTO installed_part
-                (repair_order_id, part_id, qty, price_at_install, installed_on)
-             VALUES (?, ?, ?, ?, ?)',
+                (repair_order_id, part_id, qty, price_at_install, installed_on,
+                 warranty_days, warranty_until)
+             SELECT ?, p.part_id, ?, ?, ?, p.warranty_days, ?::date + p.warranty_days
+             FROM part p
+             WHERE p.part_id = ?',
             [
                 $repairOrderId,
-                $data['part_id'],
                 $data['qty'],
                 $data['price_at_install'],
                 $data['installed_on'],
+                $data['installed_on'],
+                $data['part_id'],
             ]
         );
     }
@@ -537,7 +545,8 @@ class RepairOrderRepository extends BaseRepository
             SELECT pw.work_type_id,
                    wt.name AS work_name,
                    wt.norm_hours,
-                   wt.warranty_days,
+                   pw.warranty_days,
+                   pw.warranty_until,
                    pw.performed_on,
                    pw.actual_hours,
                    pw.price_at_work,
@@ -556,6 +565,7 @@ class RepairOrderRepository extends BaseRepository
                 'actual_hours' => $this->money($row->actual_hours),
                 'price' => $this->money($row->price_at_work),
                 'warranty_days' => $this->integer($row->warranty_days),
+                'warranty_until' => $this->date($row->warranty_until),
                 'performed_on' => $this->date($row->performed_on),
                 'note' => $row->note,
             ];
@@ -569,7 +579,8 @@ class RepairOrderRepository extends BaseRepository
             SELECT ip.part_id,
                    p.article,
                    p.name AS part_name,
-                   p.warranty_days,
+                   ip.warranty_days,
+                   ip.warranty_until,
                    ip.qty,
                    ip.price_at_install,
                    ip.installed_on,
@@ -589,6 +600,7 @@ class RepairOrderRepository extends BaseRepository
                 'price' => $this->money($row->price_at_install),
                 'total' => $this->money($row->parts_total),
                 'warranty_days' => $this->integer($row->warranty_days),
+                'warranty_until' => $this->date($row->warranty_until),
                 'installed_on' => $this->date($row->installed_on),
             ];
         }, DB::select($sql, [$repairOrderId]));

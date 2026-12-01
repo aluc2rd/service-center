@@ -101,6 +101,7 @@ export interface PerformedWork {
   actual_hours: string | null;
   price: string;
   warranty_days: number | null;
+  warranty_until: string | null;
   performed_on: string;
   note: string | null;
 }
@@ -113,6 +114,7 @@ export interface InstalledPart {
   price: string;
   total: string;
   warranty_days: number | null;
+  warranty_until: string | null;
   installed_on: string;
 }
 

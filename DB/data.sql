@@ -423,4 +423,18 @@ VALUES
 (18, 1, '2026-11-03 18:10:00+03', 17000.00, 'наличные', 'окончательный расчёт'),
 (19, 2, '2026-11-06 15:10:00+03', 2000.00, 'перевод', 'окончательный расчёт'),
 (17, 2, '2026-10-20 09:40:00+03', 1000.00, 'карта', 'предоплата');
+
+-- Фиксируем гарантию на момент выполнения/установки.
+UPDATE performed_work pw
+SET warranty_days = wt.warranty_days,
+    warranty_until = pw.performed_on + wt.warranty_days
+FROM work_type wt
+WHERE wt.work_type_id = pw.work_type_id;
+
+UPDATE installed_part ip
+SET warranty_days = p.warranty_days,
+    warranty_until = ip.installed_on + p.warranty_days
+FROM part p
+WHERE p.part_id = ip.part_id;
+
 COMMIT;
