@@ -42,6 +42,8 @@ interface Props {
   onEditOrder?: (id: number) => void;
   /** Рубль в строке: открыть окно оплаты по заявке. */
   onPayOrder?: (id: number) => void;
+  /** Корзина в строке: открыть подтверждение удаления. */
+  onDeleteOrder?: (id: number) => void;
 }
 
 interface StatusPalette {
@@ -104,11 +106,13 @@ function RepairOrderRow({
   highlighted,
   onEdit,
   onPay,
+  onDelete,
 }: {
   row: RepairOrderListItem | null;
   highlighted?: boolean;
   onEdit?: (id: number) => void;
   onPay?: (id: number) => void;
+  onDelete?: (id: number) => void;
 }) {
   const palette = paletteFor(row?.status);
   const warranty = Boolean(row?.primary_order_id);
@@ -304,7 +308,27 @@ function RepairOrderRow({
             }
           })}
         />
-        <img className="framer-i40Z4 framer-1wjqypg" data-framer-name="Trash" src="images/trash-red.svg" width="24" height="24" alt="Trash" />
+        <img
+          className="framer-i40Z4 framer-1wjqypg repair-clickable"
+          data-framer-name="Trash"
+          src="images/trash-red.svg"
+          width="24"
+          height="24"
+          alt="Удалить"
+          role="button"
+          tabIndex={row ? 0 : -1}
+          aria-label={row ? `Удалить заявку № ${row.number}` : 'Удалить заявку'}
+          onClick={() => {
+            if (row) {
+              onDelete?.(row.id);
+            }
+          }}
+          onKeyDown={(event) => activateOnKey(event, () => {
+            if (row) {
+              onDelete?.(row.id);
+            }
+          })}
+        />
         <img
           className="framer-oDlkK framer-1zb2ti repair-clickable"
           data-framer-name="Оплата"
@@ -351,6 +375,7 @@ export default function RepairOrdersDesign({
   notice,
   onEditOrder,
   onPayOrder,
+  onDeleteOrder,
 }: Props) {
   const page = currentFilters.page ?? 1;
   const perPage = currentFilters.per_page ?? 10;
@@ -659,6 +684,7 @@ export default function RepairOrdersDesign({
                   highlighted={Boolean(row && row.id === highlightedOrderId)}
                   onEdit={onEditOrder}
                   onPay={onPayOrder}
+                  onDelete={onDeleteOrder}
                 />
               ))
             )}

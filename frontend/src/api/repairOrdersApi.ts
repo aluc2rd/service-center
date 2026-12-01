@@ -1,9 +1,12 @@
 import apiClient from './client';
 import type {
+  ClientDetails,
+  DeviceDetails,
+  DictionaryItem,
   PaginatedResponse,
   RepairOrderDetail,
-  RepairOrderListItem,
   RepairOrderStats,
+  RepairOrderListItem,
 } from './types';
 
 export interface RepairOrderFilters {
@@ -41,6 +44,20 @@ export interface UpdateRepairOrderPayload extends CreateRepairOrderPayload {
   diagnostics_result?: string | null;
   issued_at?: string | null;
   quality_rating?: number | null;
+}
+
+export interface DeletePreview {
+  id: number;
+  number: number;
+  client: ClientDetails;
+  device: DeviceDetails;
+  status: DictionaryItem;
+  counts: {
+    performed_work: number;
+    installed_part: number;
+    payment: number;
+    warranty_orders: number;
+  };
 }
 
 const clean = (filters: RepairOrderFilters): RepairOrderFilters => {
@@ -114,5 +131,17 @@ export const repairOrdersApi = {
     );
 
     return data.data;
+  },
+
+  getDeletePreview: async (id: number): Promise<DeletePreview> => {
+    const { data } = await apiClient.get<{ data: DeletePreview }>(
+      `/repair-orders/${id}/delete-preview`,
+    );
+
+    return data.data;
+  },
+
+  delete: async (id: number): Promise<void> => {
+    await apiClient.delete(`/repair-orders/${id}`);
   },
 };

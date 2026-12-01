@@ -39,3 +39,7 @@ Route::post('/repair-orders', [RepairOrderController::class, 'store']);
 
 // C3: редактирование заявки
 Route::patch('/repair-orders/{id}', [RepairOrderController::class, 'update'])->whereNumber('id');
+
+// C4: preview и удаление заявки
+Route::get('/repair-orders/{id}/delete-preview', [RepairOrderController::class, 'deletePreview'])->whereNumber('id');
+Route::delete('/repair-orders/{id}', [RepairOrderController::class, 'destroy'])->whereNumber('id');

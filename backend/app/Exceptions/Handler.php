@@ -81,6 +81,10 @@ class Handler extends ExceptionHandler
             'payment_amount_check' => 'Сумма платежа должна быть больше нуля.',
             'payment_payment_method_check' => 'Выберите способ оплаты из списка.',
             'payment_purpose_check' => 'Выберите назначение платежа из списка.',
+            'repair_order_client_id_fkey' => 'У клиента есть заявки: удаление невозможно.',
+            'repair_order_device_id_fkey' => 'У устройства есть заявки: удаление невозможно.',
+            'repair_order_accepted_employee_id_fkey' => 'Сотрудник принимал заявки: удаление невозможно.',
+            'payment_employee_id_fkey' => 'Сотрудник принимал платежи: удаление невозможно.',
         ];
 
         if ($constraint !== null && isset($messages[$constraint])) {

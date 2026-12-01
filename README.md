@@ -100,6 +100,8 @@ API: http://127.0.0.1:8000/api/health
 | GET | `/api/repair-orders` | список с фильтрами и пагинацией |
 | POST | `/api/repair-orders` | C2: создание заявки, `INSERT ... RETURNING` |
 | PATCH | `/api/repair-orders/{id}` | C3: редактирование, `UPDATE ... WHERE repair_order_id` |
+| GET | `/api/repair-orders/{id}/delete-preview` | C4: подсчёт CASCADE/SET NULL перед удалением |
+| DELETE | `/api/repair-orders/{id}` | C4: удаление по ключу с проверкой rowcount |
 | GET | `/api/repair-orders/{id}` | карточка заявки |
 | GET | `/api/repair-orders/stats` | статистика |
 | GET | `/api/clients` | клиенты для выбора |

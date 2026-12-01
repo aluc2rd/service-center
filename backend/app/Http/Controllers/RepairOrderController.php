@@ -109,6 +109,43 @@ class RepairOrderController extends Controller
         return response()->json(['data' => $updated]);
     }
 
+    /** GET /api/repair-orders/{id}/delete-preview — C4: что удалится/обнулится. */
+    public function deletePreview(int $id): JsonResponse
+    {
+        $order = $this->service->find($id);
+
+        if ($order === null) {
+            return response()->json([
+                'error' => 'Запись уже удалена. Список будет обновлён.',
+                'code' => 'repair_order_deleted',
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => [
+                'id' => $order['id'],
+                'number' => $order['number'],
+                'client' => $order['client'],
+                'device' => $order['device'],
+                'status' => $order['status'],
+                'counts' => $this->service->deleteCounts($id),
+            ],
+        ]);
+    }
+
+    /** DELETE /api/repair-orders/{id} — C4: удаление по первичному ключу. */
+    public function destroy(int $id): JsonResponse
+    {
+        if (! $this->service->delete($id)) {
+            return response()->json([
+                'error' => 'Запись уже удалена. Список будет обновлён.',
+                'code' => 'repair_order_deleted',
+            ], 404);
+        }
+
+        return response()->json(['data' => ['id' => $id]]);
+    }
+
     /** GET /api/repair-orders/{id} — карточка заявки. */
     public function show(int $id): JsonResponse
     {

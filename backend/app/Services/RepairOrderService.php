@@ -71,6 +71,18 @@ class RepairOrderService
         return $this->orders->update($repairOrderId, $data);
     }
 
+    /** C4: связанные строки для диалога подтверждения. */
+    public function deleteCounts(int $repairOrderId): array
+    {
+        return $this->orders->deleteCounts($repairOrderId);
+    }
+
+    /** C4: удаление по ключу; false — строка уже удалена. */
+    public function delete(int $repairOrderId): bool
+    {
+        return $this->orders->delete($repairOrderId);
+    }
+
     /** @return array<string, mixed>|null */
     public function find(int $repairOrderId): ?array
     {

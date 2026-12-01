@@ -218,6 +218,42 @@ class RepairOrderRepository extends BaseRepository
         return $this->find($repairOrderId);
     }
 
+    /**
+     * C4: подсчёт связанных строк. Каждый count(*) параметризован;
+     * до DELETE данные могут измениться, поэтому 23503 всё равно обрабатывается.
+     *
+     * @return array{performed_work: int, installed_part: int, payment: int, warranty_orders: int}
+     */
+    public function deleteCounts(int $repairOrderId): array
+    {
+        $row = DB::selectOne(
+            'SELECT
+                (SELECT COUNT(*) FROM performed_work WHERE repair_order_id = ?) AS performed_work,
+                (SELECT COUNT(*) FROM installed_part WHERE repair_order_id = ?) AS installed_part,
+                (SELECT COUNT(*) FROM payment WHERE repair_order_id = ?) AS payment,
+                (SELECT COUNT(*) FROM repair_order WHERE primary_order_id = ?) AS warranty_orders',
+            [$repairOrderId, $repairOrderId, $repairOrderId, $repairOrderId]
+        );
+
+        return [
+            'performed_work' => (int) $row->performed_work,
+            'installed_part' => (int) $row->installed_part,
+            'payment' => (int) $row->payment,
+            'warranty_orders' => (int) $row->warranty_orders,
+        ];
+    }
+
+    /**
+     * C4: DELETE по первичному ключу. false означает 0 удалённых строк.
+     */
+    public function delete(int $repairOrderId): bool
+    {
+        return DB::delete(
+            'DELETE FROM repair_order WHERE repair_order_id = ?',
+            [$repairOrderId]
+        ) > 0;
+    }
+
     public function find(int $repairOrderId): ?array
     {
         $from = $this->from();
