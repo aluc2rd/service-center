@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ApiError } from '../api/client';
+import { FORM_VALIDATION_ENABLED } from '../config/formValidation';
+import { applyApiError } from '../utils/dbError';
 import { clientsApi, type CreateClientPayload } from '../api/clientsApi';
 import { dictionariesApi } from '../api/dictionariesApi';
 import { devicesApi } from '../api/devicesApi';
@@ -238,7 +239,7 @@ export default function NewRequestPage() {
   };
 
   const submit = async () => {
-    const nextErrors = validateOrder();
+    const nextErrors = FORM_VALIDATION_ENABLED ? validateOrder() : {};
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0 || submitting) {
@@ -265,7 +266,11 @@ export default function NewRequestPage() {
       const created = await repairOrdersApi.create(payload);
       navigate('/', { replace: true, state: { createdId: created.id } });
     } catch (requestError: unknown) {
-      setSubmitError(requestError instanceof ApiError ? requestError.message : 'Не удалось сохранить заявку');
+      applyApiError(
+        requestError,
+        (field, message) => setErrors((previous) => ({ ...previous, [field as keyof NewRequestErrors]: message })),
+        setSubmitError,
+      );
     } finally {
       setSubmitting(false);
     }
@@ -296,7 +301,7 @@ export default function NewRequestPage() {
   };
 
   const saveClient = async () => {
-    const nextErrors = validateClient();
+    const nextErrors = FORM_VALIDATION_ENABLED ? validateClient() : {};
     setClientErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0 || clientSaving) {
@@ -321,7 +326,11 @@ export default function NewRequestPage() {
       updateValues({ clientId: String(created.id) });
       setClientOpen(false);
     } catch (requestError: unknown) {
-      setClientError(requestError instanceof ApiError ? requestError.message : 'Не удалось сохранить клиента');
+      applyApiError(
+        requestError,
+        (field, message) => setClientErrors((previous) => ({ ...previous, [field]: message })),
+        setClientError,
+      );
     } finally {
       setClientSaving(false);
     }
@@ -352,7 +361,7 @@ export default function NewRequestPage() {
   };
 
   const saveDevice = async () => {
-    const nextErrors = validateDevice();
+    const nextErrors = FORM_VALIDATION_ENABLED ? validateDevice() : {};
     setDeviceErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0 || deviceSaving) {
@@ -375,7 +384,11 @@ export default function NewRequestPage() {
       updateValues({ deviceId: String(created.id) });
       setDeviceOpen(false);
     } catch (requestError: unknown) {
-      setDeviceError(requestError instanceof ApiError ? requestError.message : 'Не удалось сохранить устройство');
+      applyApiError(
+        requestError,
+        (field, message) => setDeviceErrors((previous) => ({ ...previous, [field]: message })),
+        setDeviceError,
+      );
     } finally {
       setDeviceSaving(false);
     }

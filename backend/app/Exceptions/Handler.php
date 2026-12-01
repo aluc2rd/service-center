@@ -35,71 +35,109 @@ class Handler extends ExceptionHandler
 
         $sqlState = $this->sqlState($e);
 
-        // Ограничения целостности — это ошибки ввода, а не сбой сервера.
+        // Ошибки целостности: код SQLSTATE + имя ограничения, без разбора
+        // локализованного текста сервера для классификации.
         if (in_array($sqlState, ['23505', '23503', '23514', '23502'], true)) {
             $constraint = $this->constraintError($e, $sqlState);
 
             return response()->json([
                 'error' => $constraint['message'],
+                'sqlstate' => $sqlState,
                 'constraint' => $constraint['constraint'],
+                'field' => $constraint['field'],
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $message = match (true) {
-            $this->isAuthenticationError($e, $sqlState) => 'Неверный пароль подключения к БД',
-            str_starts_with($sqlState, '08') => 'Нет связи с сервером баз данных',
-            default => 'Ошибка базы данных',
-        };
+        if (in_array($sqlState, ['40001', '40P01'], true)) {
+            $definition = config('db_errors.sqlstates.' . $sqlState, [
+                'message' => 'Конфликт транзакций. Попробуйте ещё раз.',
+            ]);
 
-        return response()->json(['error' => $message], Response::HTTP_SERVICE_UNAVAILABLE);
+            return response()->json([
+                'error' => $definition['message'],
+                'sqlstate' => $sqlState,
+                'constraint' => null,
+                'field' => null,
+            ], Response::HTTP_CONFLICT);
+        }
+
+        if (str_starts_with($sqlState, '08')) {
+            return response()->json([
+                'error' => config('db_errors.connection_message'),
+                'sqlstate' => $sqlState,
+                'constraint' => null,
+                'field' => null,
+            ], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        if ($this->isAuthenticationError($e, $sqlState)) {
+            return response()->json([
+                'error' => 'Неверный пароль подключения к БД',
+                'sqlstate' => $sqlState,
+                'constraint' => null,
+                'field' => null,
+            ], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        return response()->json([
+            'error' => config('db_errors.unknown_message'),
+            'sqlstate' => $sqlState,
+            'constraint' => null,
+            'field' => null,
+        ], Response::HTTP_INTERNAL_SERVER_ERROR);
     }
 
     /**
      * Понятное сообщение для нарушения UNIQUE/CHECK/FK/NOT NULL.
+     * SQLSTATE берётся из errorInfo[0], имя ограничения — из диагностики
+     * драйвера (PDO не отдаёт отдельного поля constraint, поэтому имя
+     * извлекается из ошибки; SQLSTATE остаётся главным классификатором).
      *
-     * @return array{message: string, constraint: string|null}
+     * @return array{message: string, constraint: string|null, field: string|null}
      */
     private function constraintError(Throwable $e, string $sqlState): array
     {
-        $raw = $e->getMessage();
-        $constraint = null;
+        $driverMessage = $e instanceof PDOException && isset($e->errorInfo[2])
+            ? (string) $e->errorInfo[2]
+            : $e->getMessage();
 
-        if (preg_match('/constraint "([^"]+)"/', $raw, $match)) {
+        $constraint = null;
+        if (preg_match('/constraint "([^"]+)"/', $driverMessage, $match)) {
             $constraint = $match[1];
-        } elseif (preg_match('/column "([^"]+)"/', $raw, $match)) {
+        } elseif (preg_match('/column "([^"]+)"/', $driverMessage, $match)) {
             $constraint = $match[1];
         }
 
-        $messages = [
-            'client_email_key' => 'Клиент с таким email уже зарегистрирован.',
-            'client_phone_check' => 'Телефон должен быть в формате +7 и 10 цифр.',
-            'device_serial_number_key' => 'Устройство с таким серийным номером уже зарегистрировано.',
-            'repair_order_claimed_defect_len_check' => 'Описание неисправности должно содержать не менее 30 символов.',
-            'repair_order_planned_not_earlier_check' => 'Плановая дата выдачи не может быть раньше даты приёмки.',
-            'repair_order_issued_after_received_check' => 'Дата выдачи должна быть позже даты приёмки.',
-            'repair_order_submission_method_check' => 'Выберите способ подачи из списка.',
-            'payment_amount_check' => 'Сумма платежа должна быть больше нуля.',
-            'payment_payment_method_check' => 'Выберите способ оплаты из списка.',
-            'payment_purpose_check' => 'Выберите назначение платежа из списка.',
-            'repair_order_client_id_fkey' => 'У клиента есть заявки: удаление невозможно.',
-            'repair_order_device_id_fkey' => 'У устройства есть заявки: удаление невозможно.',
-            'repair_order_accepted_employee_id_fkey' => 'Сотрудник принимал заявки: удаление невозможно.',
-            'payment_employee_id_fkey' => 'Сотрудник принимал платежи: удаление невозможно.',
-        ];
+        $known = $constraint !== null
+            ? config('db_errors.constraints.' . $constraint)
+            : null;
 
-        if ($constraint !== null && isset($messages[$constraint])) {
-            return ['message' => $messages[$constraint], 'constraint' => $constraint];
+        if (is_array($known)) {
+            return [
+                'message' => $known['message'],
+                'constraint' => $constraint,
+                'field' => $known['field'] ?? null,
+            ];
         }
 
         if ($sqlState === '23502') {
-            return ['message' => 'Заполните все обязательные поля.', 'constraint' => $constraint];
+            return [
+                'message' => config('db_errors.not_null_field_message'),
+                'constraint' => $constraint,
+                'field' => $constraint,
+            ];
         }
 
-        if ($sqlState === '23503') {
-            return ['message' => 'Связанная запись не найдена или уже используется.', 'constraint' => $constraint];
-        }
+        $definition = config('db_errors.sqlstates.' . $sqlState, [
+            'message' => 'Данные не соответствуют ограничениям базы данных.',
+            'field' => null,
+        ]);
 
-        return ['message' => 'Данные не соответствуют ограничениям базы данных.', 'constraint' => $constraint];
+        return [
+            'message' => $definition['message'],
+            'constraint' => $constraint,
+            'field' => $definition['field'] ?? null,
+        ];
     }
 
     /**

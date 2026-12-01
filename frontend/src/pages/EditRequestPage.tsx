@@ -5,6 +5,8 @@ import { clientsApi } from '../api/clientsApi';
 import { dictionariesApi } from '../api/dictionariesApi';
 import { devicesApi } from '../api/devicesApi';
 import { repairOrdersApi, type UpdateRepairOrderPayload } from '../api/repairOrdersApi';
+import { FORM_VALIDATION_ENABLED } from '../config/formValidation';
+import { applyApiError } from '../utils/dbError';
 import type {
   ClientListItem,
   DeviceListItem,
@@ -196,7 +198,7 @@ export default function EditRequestPage() {
       return;
     }
 
-    const nextErrors = validate();
+    const nextErrors = FORM_VALIDATION_ENABLED ? validate() : {};
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
@@ -241,7 +243,11 @@ export default function EditRequestPage() {
           });
         }, 1200);
       } else {
-        setSubmitError(requestError instanceof ApiError ? requestError.message : 'Не удалось сохранить изменения');
+        applyApiError(
+          requestError,
+          (field, message) => setErrors((previous) => ({ ...previous, [field as keyof NewRequestErrors]: message })),
+          setSubmitError,
+        );
       }
     } finally {
       setSubmitting(false);

@@ -144,3 +144,13 @@ $env:PGPASSWORD='<APP_PASSWORD>'
 - роль `service_center_app` имеет `SELECT` на 12 таблиц и минимальные права записи по трассировке ЛР2: `INSERT` на `client`, `device`, `repair_order`, `performed_work`, `installed_part`, `payment`; `UPDATE` только на `repair_order`; `DELETE` на `repair_order` и каскадные дочерние таблицы. Справочники и каталоги остаются только для чтения;
 - SQL-значения передаются через bindings, сортировка — по белому списку;
 - в репозитории только корневой `README.md`; остальные `.md` игнорируются.
+
+## Ошибки БД
+
+Словарь `backend/config/db_errors.php` сопоставляет SQLSTATE и имя ограничения с полем формы и понятным сообщением. Клиентские проверки можно отключить:
+
+```ini
+VITE_FORM_VALIDATION=false
+```
+
+Тогда сообщение приходит из ответа API (по SQLSTATE/constraint) и показывается рядом с полем.
