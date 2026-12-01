@@ -281,8 +281,8 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
                   min="0"
                   step="0.01"
                   value={editor.draft.price_at_work}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, price_at_work: event.target.value } })}
+                  readOnly
+                  aria-readonly="true"
                 />
               </label>
               <label className="edit-details-field edit-details-field--wide">
@@ -540,8 +540,8 @@ export default function OrderDetailsSection({ order, employees, onChanged }: Pro
                   min="0"
                   step="0.01"
                   value={editor.draft.price_at_install}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, price_at_install: event.target.value } })}
+                  readOnly
+                  aria-readonly="true"
                 />
               </label>
               <label className="edit-details-field">
