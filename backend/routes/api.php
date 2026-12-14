@@ -23,6 +23,8 @@ Route::get('/health', [HealthController::class, 'index']);
 // С1: список заявок + карточка заявки
 Route::get('/repair-orders', [RepairOrderController::class, 'index']);
 Route::get('/repair-orders/stats', [RepairOrderController::class, 'stats']);
+Route::get('/repair-orders/warranty-candidates', [RepairOrderController::class, 'warrantyCandidates']);
+Route::get('/repair-orders/{id}/warranty-coverage', [RepairOrderController::class, 'warrantyCoverage'])->whereNumber('id');
 Route::get('/repair-orders/{id}', [RepairOrderController::class, 'show'])->whereNumber('id');
 
 // Справочники для фильтров и формы новой заявки
@@ -60,5 +62,6 @@ Route::patch('/repair-orders/{id}/parts/{partId}', [RepairOrderDetailsController
 Route::delete('/repair-orders/{id}/parts/{partId}', [RepairOrderDetailsController::class, 'deletePart'])->whereNumber(['id', 'partId']);
 
 Route::post('/repair-orders/{id}/payments', [RepairOrderDetailsController::class, 'addPayment'])->whereNumber('id');
+Route::post('/repair-orders/{id}/refunds', [RepairOrderDetailsController::class, 'addRefund'])->whereNumber('id');
 Route::patch('/repair-orders/{id}/payments/{paymentId}', [RepairOrderDetailsController::class, 'updatePayment'])->whereNumber(['id', 'paymentId']);
 Route::delete('/repair-orders/{id}/payments/{paymentId}', [RepairOrderDetailsController::class, 'deletePayment'])->whereNumber(['id', 'paymentId']);

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Exceptions\OrderRuleException;
+use App\Exceptions\PaymentRuleException;
 use App\Repositories\RepairOrderRepository;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +40,14 @@ class RepairOrderService
 
     public const SUBMISSION_METHODS = ['онлайн', 'в пункте', 'курьер'];
 
+    public const FINAL_PAYMENT_STATUS = 'Готова к выдаче';
+
+    public const ISSUED_STATUS = 'Выдана';
+
+    public const CANCELLED_STATUS = 'Отменена';
+
+    public const IN_PROGRESS_STATUS = 'В ремонте';
+
     public function __construct(private readonly RepairOrderRepository $orders)
     {
     }
@@ -64,13 +74,70 @@ class RepairOrderService
     /** C2: создание заявки; ключ возвращается через RETURNING. */
     public function create(array $data): array
     {
+        $deviceId = (int) $data['device_id'];
+
+        if ($this->orders->deviceHasActiveOrder($deviceId)) {
+            throw new OrderRuleException(
+                'device_has_active_order',
+                'По этому устройству уже есть активная заявка. Добавить новую можно только после выдачи или отмены.'
+            );
+        }
+
+        if (empty($data['primary_order_id'])) {
+            $warrantyOrderId = $this->orders->latestWarrantyOrderForDevice($deviceId);
+            $data['primary_order_id'] = $warrantyOrderId;
+        }
+
+        $targetStatus = $this->orders->statusName((int) $data['request_status_id']);
+
+        if ($targetStatus === self::ISSUED_STATUS) {
+            throw new OrderRuleException(
+                'issued_requires_payment',
+                'Статус «Выдана» можно установить только после полной оплаты заявки.'
+            );
+        }
+
+        $this->assertInProgressAssignment($targetStatus, $data);
+
         return $this->orders->create($data);
     }
 
     /** C3: обновление заявки; null означает, что строка уже удалена. */
     public function update(int $repairOrderId, array $data): ?array
     {
-        return $this->orders->update($repairOrderId, $data);
+        return DB::transaction(function () use ($repairOrderId, $data): ?array {
+            $context = $this->orders->lockOrderContext($repairOrderId);
+
+            if ($context === null) {
+                return null;
+            }
+
+            $this->assertOrderEditable($context);
+
+            $deviceId = (int) $data['device_id'];
+
+            if ($this->orders->deviceHasActiveOrder($deviceId, $repairOrderId)) {
+                throw new OrderRuleException(
+                    'device_has_active_order',
+                    'По этому устройству уже есть другая активная заявка. '
+                    . 'Добавить новую можно только после выдачи или отмены.'
+                );
+            }
+
+            if (empty($data['primary_order_id'])) {
+                $data['primary_order_id'] = $this->orders->latestWarrantyOrderForDevice($deviceId, $repairOrderId);
+            }
+
+            $targetStatus = $this->orders->statusName((int) $data['request_status_id']);
+
+            if ($targetStatus === self::ISSUED_STATUS) {
+                $this->assertCanIssue($context);
+            }
+
+            $this->assertInProgressAssignment($targetStatus, $data);
+
+            return $this->orders->update($repairOrderId, $data);
+        });
     }
 
     /**
@@ -86,11 +153,24 @@ class RepairOrderService
         for ($attempt = 1; $attempt <= 3; $attempt++) {
             try {
                 return DB::transaction(function () use ($repairOrderId, $data): ?array {
+                    $before = $this->orders->lockOrderContext($repairOrderId);
+
+                    if ($before === null) {
+                        throw new \RuntimeException('repair_order_not_found');
+                    }
+
+                    $this->assertOrderEditable($before);
+
                     if ($this->orders->markIssued($repairOrderId) === 0) {
                         throw new \RuntimeException('repair_order_not_found');
                     }
 
                     $this->orders->addPerformedWork($repairOrderId, $data);
+
+                    $after = $this->orders->lockOrderContext($repairOrderId);
+                    if ($after !== null) {
+                        $this->assertCanIssue($after);
+                    }
 
                     return $this->orders->find($repairOrderId);
                 });
@@ -118,74 +198,308 @@ class RepairOrderService
     /** C4: удаление по ключу; false — строка уже удалена. */
     public function delete(int $repairOrderId): bool
     {
-        return $this->orders->delete($repairOrderId);
+        return DB::transaction(function () use ($repairOrderId): bool {
+            $context = $this->orders->lockOrderContext($repairOrderId);
+
+            if ($context === null) {
+                return false;
+            }
+
+            if (! in_array($context->status_name, [self::ISSUED_STATUS, self::CANCELLED_STATUS], true)) {
+                throw new OrderRuleException(
+                    'delete_forbidden_status',
+                    'Удалять можно только заявки в статусах «Выдана» и «Отменена».'
+                );
+            }
+
+            return $this->orders->delete($repairOrderId);
+        });
     }
 
     /** E5: добавить работу и вернуть обновлённую заявку. */
     public function addWork(int $repairOrderId, array $data): ?array
     {
-        $this->orders->addPerformedWork($repairOrderId, $data);
+        return DB::transaction(function () use ($repairOrderId, $data): ?array {
+            $this->assertOrderEditable($this->requireOrderContext($repairOrderId));
+            $data = $this->withWarrantyWorkPrice($repairOrderId, $data);
+            $this->orders->addPerformedWork($repairOrderId, $data);
 
-        return $this->orders->find($repairOrderId);
+            return $this->orders->find($repairOrderId);
+        });
     }
 
     /** E5: заменить работу по старому ключу. */
     public function replaceWork(int $repairOrderId, int $oldWorkTypeId, array $data): ?array
     {
-        if (! $this->orders->replacePerformedWork($repairOrderId, $oldWorkTypeId, $data)) {
-            return null;
-        }
+        return DB::transaction(function () use ($repairOrderId, $oldWorkTypeId, $data): ?array {
+            $this->assertOrderEditable($this->requireOrderContext($repairOrderId));
+            $data = $this->withWarrantyWorkPrice($repairOrderId, $data);
 
-        return $this->orders->find($repairOrderId);
+            if (! $this->orders->replacePerformedWork($repairOrderId, $oldWorkTypeId, $data)) {
+                return null;
+            }
+
+            return $this->orders->find($repairOrderId);
+        });
     }
 
     public function deleteWork(int $repairOrderId, int $workTypeId): bool
     {
-        return $this->orders->deletePerformedWork($repairOrderId, $workTypeId);
+        return DB::transaction(function () use ($repairOrderId, $workTypeId): bool {
+            $this->assertOrderEditable($this->requireOrderContext($repairOrderId));
+
+            return $this->orders->deletePerformedWork($repairOrderId, $workTypeId);
+        });
     }
 
     /** E5: добавить запчасть и вернуть обновлённую заявку. */
     public function addPart(int $repairOrderId, array $data): ?array
     {
-        $this->orders->addInstalledPart($repairOrderId, $data);
+        return DB::transaction(function () use ($repairOrderId, $data): ?array {
+            $this->assertOrderEditable($this->requireOrderContext($repairOrderId));
+            $data = $this->withWarrantyPartPrice($repairOrderId, $data);
+            $this->orders->addInstalledPart($repairOrderId, $data);
 
-        return $this->orders->find($repairOrderId);
+            return $this->orders->find($repairOrderId);
+        });
     }
 
     public function replacePart(int $repairOrderId, int $oldPartId, array $data): ?array
     {
-        if (! $this->orders->replaceInstalledPart($repairOrderId, $oldPartId, $data)) {
-            return null;
-        }
+        return DB::transaction(function () use ($repairOrderId, $oldPartId, $data): ?array {
+            $this->assertOrderEditable($this->requireOrderContext($repairOrderId));
+            $data = $this->withWarrantyPartPrice($repairOrderId, $data);
 
-        return $this->orders->find($repairOrderId);
+            if (! $this->orders->replaceInstalledPart($repairOrderId, $oldPartId, $data)) {
+                return null;
+            }
+
+            return $this->orders->find($repairOrderId);
+        });
     }
 
     public function deletePart(int $repairOrderId, int $partId): bool
     {
-        return $this->orders->deleteInstalledPart($repairOrderId, $partId);
+        return DB::transaction(function () use ($repairOrderId, $partId): bool {
+            $this->assertOrderEditable($this->requireOrderContext($repairOrderId));
+
+            return $this->orders->deleteInstalledPart($repairOrderId, $partId);
+        });
     }
 
     /** E5: добавить платёж и вернуть обновлённую заявку. */
     public function addPayment(int $repairOrderId, array $data): ?array
     {
-        $this->orders->addPayment($repairOrderId, $data);
+        return DB::transaction(function () use ($repairOrderId, $data): ?array {
+            $context = $this->orders->lockPaymentContext($repairOrderId);
 
-        return $this->orders->find($repairOrderId);
+            if ($context === null) {
+                throw new PaymentRuleException(
+                    'repair_order_not_found',
+                    'Заявка не найдена.'
+                );
+            }
+
+            $this->assertOrderEditable($context);
+            $this->assertPaymentRules($context, $data, (float) $context->remaining);
+
+            $this->orders->addPayment($repairOrderId, $data);
+
+            return $this->orders->find($repairOrderId);
+        });
     }
 
     public function replacePayment(int $repairOrderId, int $paymentId, array $data): ?array
     {
-        if (! $this->orders->replacePayment($repairOrderId, $paymentId, $data)) {
-            return null;
+        return DB::transaction(function () use ($repairOrderId, $paymentId, $data): ?array {
+            $context = $this->orders->lockPaymentContext($repairOrderId);
+
+            if ($context === null) {
+                return null;
+            }
+
+            $oldPayment = $this->orders->findPayment($repairOrderId, $paymentId);
+
+            if ($oldPayment === null) {
+                return null;
+            }
+
+            $this->assertOrderEditable($context);
+            $available = (float) $context->remaining + (float) $oldPayment->amount;
+            $this->assertPaymentRules($context, $data, $available);
+
+            if (! $this->orders->replacePayment($repairOrderId, $paymentId, $data)) {
+                return null;
+            }
+
+            return $this->orders->find($repairOrderId);
+        });
+    }
+
+    private function requireOrderContext(int $repairOrderId): object
+    {
+        $context = $this->orders->lockOrderContext($repairOrderId);
+
+        if ($context === null) {
+            throw new OrderRuleException('repair_order_not_found', 'Заявка не найдена.');
         }
 
-        return $this->orders->find($repairOrderId);
+        return $context;
+    }
+
+    private function withWarrantyWorkPrice(int $repairOrderId, array $data): array
+    {
+        if (empty($data['warranty_voided']) && $this->orders->warrantyWorkActive(
+            $repairOrderId,
+            (int) $data['work_type_id'],
+            (string) $data['performed_on'],
+        )) {
+            $data['price_at_work'] = 0;
+        }
+
+        return $data;
+    }
+
+    private function withWarrantyPartPrice(int $repairOrderId, array $data): array
+    {
+        if (empty($data['warranty_voided']) && $this->orders->warrantyPartActive(
+            $repairOrderId,
+            (int) $data['part_id'],
+            (string) $data['installed_on'],
+        )) {
+            $data['price_at_install'] = 0;
+        }
+
+        return $data;
+    }
+
+    public function warrantyCandidates(int $deviceId, ?int $excludeOrderId = null): array
+    {
+        return $this->orders->warrantyCandidates($deviceId, $excludeOrderId);
+    }
+
+    public function warrantyCoverage(int $primaryOrderId): ?array
+    {
+        return $this->orders->find($primaryOrderId, true);
+    }
+
+    private function assertOrderEditable(object $context): void
+    {
+        if (in_array($context->status_name, [self::ISSUED_STATUS, self::CANCELLED_STATUS], true)) {
+            throw new OrderRuleException(
+                'order_locked',
+                "Заявка в статусе «{$context->status_name}» закрыта: изменения запрещены."
+            );
+        }
+    }
+
+    private function assertCanIssue(object $context): void
+    {
+        $total = round((float) $context->total, 2);
+        $paid = round((float) $context->paid - (float) ($context->refunded ?? 0), 2);
+        $warrantyActive = (bool) ($context->warranty_active ?? false);
+
+        if ($total <= 0 && ! $warrantyActive) {
+            throw new OrderRuleException(
+                'issued_requires_payment',
+                'Статус «Выдана» можно установить только после добавления работ или запчастей.'
+            );
+        }
+
+        if ($paid + 0.001 < $total) {
+            throw new OrderRuleException(
+                'issued_requires_payment',
+                'Статус «Выдана» можно установить только после полной оплаты заявки.'
+            );
+        }
+
+        if ($paid > $total + 0.001) {
+            throw new OrderRuleException(
+                'issued_requires_refund',
+                'Сначала оформите возврат переплаты по заявке.'
+            );
+        }
+    }
+
+    private function assertInProgressAssignment(string $statusName, array $data): void
+    {
+        if ($statusName === self::IN_PROGRESS_STATUS && empty($data['assigned_employee_id'])) {
+            throw new OrderRuleException(
+                'in_progress_requires_assignee',
+                'Для статуса «В ремонте» выберите исполнителя.'
+            );
+        }
+    }
+
+    private function assertPaymentRules(object $context, array $data, float $available): void
+    {        $amount = round((float) $data['amount'], 2);
+        $available = round($available, 2);
+
+        if ($available < -0.001) {
+            throw new PaymentRuleException(
+                'payment_refund_required',
+                'По заявке образовалась переплата. Сначала оформите возврат средств.'
+            );
+        }
+
+        if ($amount > $available + 0.001) {
+            throw new PaymentRuleException(
+                'payment_exceeds_remaining',
+                'Сумма платежа не может превышать остаток к оплате: '.number_format($available, 2, '.', ' ').' ₽.'
+            );
+        }
+
+        if ($data['purpose'] === 'окончательный расчёт'
+            && $context->status_name !== self::FINAL_PAYMENT_STATUS) {
+            throw new PaymentRuleException(
+                'payment_final_status',
+                'Окончательный расчёт доступен только для заявки в статусе «Готова к выдаче».'
+            );
+        }
     }
 
     public function deletePayment(int $repairOrderId, int $paymentId): bool
     {
-        return $this->orders->deletePayment($repairOrderId, $paymentId);
+        return DB::transaction(function () use ($repairOrderId, $paymentId): bool {
+            $this->assertOrderEditable($this->requireOrderContext($repairOrderId));
+
+            return $this->orders->deletePayment($repairOrderId, $paymentId);
+        });
+    }
+
+    /** Возврат средств при переплате после изменения состава заявки. */
+    public function addRefund(int $repairOrderId, array $data): ?array
+    {
+        return DB::transaction(function () use ($repairOrderId, $data): ?array {
+            $context = $this->orders->lockPaymentContext($repairOrderId);
+
+            if ($context === null) {
+                throw new PaymentRuleException(
+                    'repair_order_not_found',
+                    'Заявка не найдена.'
+                );
+            }
+
+            $this->assertOrderEditable($context);
+
+            $total = round((float) $context->total, 2);
+            $paid = round((float) $context->paid, 2);
+            $refunded = round((float) $context->refunded, 2);
+            $refundDue = round(max($paid - $refunded - $total, 0), 2);
+            $amount = round((float) $data['amount'], 2);
+
+            if ($amount > $refundDue + 0.001) {
+                throw new PaymentRuleException(
+                    'refund_exceeds_overpayment',
+                    'Сумма возврата не может превышать переплату: '
+                    . number_format($refundDue, 2, '.', ' ') . ' ₽.'
+                );
+            }
+
+            $this->orders->addRefund($repairOrderId, $data);
+
+            return $this->orders->find($repairOrderId);
+        });
     }
 
     /** @return array<string, mixed>|null */

@@ -49,6 +49,7 @@ class DeviceController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'device_type_id' => ['nullable', 'integer', 'min:1'],
             'manufacturer' => ['nullable', 'string', 'max:100'],
+            'available_only' => ['nullable'],
             'sort' => ['nullable', 'string', Rule::in(['model', 'manufacturer', 'produced_year', 'serial_number'])],
             'order' => ['nullable', 'string', Rule::in(['asc', 'desc'])],
             'page' => ['nullable', 'integer', 'min:1'],
@@ -57,6 +58,10 @@ class DeviceController extends Controller
 
         $page = max(1, (int) ($filters['page'] ?? 1));
         $perPage = min(max((int) ($filters['per_page'] ?? 15), 1), 100);
+        $filters['available_only'] = filter_var(
+            $filters['available_only'] ?? false,
+            FILTER_VALIDATE_BOOLEAN
+        );
 
         return response()->json(
             $this->devices->paginate(

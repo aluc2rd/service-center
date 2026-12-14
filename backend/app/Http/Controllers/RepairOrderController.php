@@ -36,6 +36,34 @@ class RepairOrderController extends Controller
 
         return response()->json($this->service->stats($filters));
     }
+
+    /** GET /api/repair-orders/warranty-candidates?device_id=... */
+    public function warrantyCandidates(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'device_id' => ['required', 'integer', 'exists:device,device_id'],
+            'exclude_order_id' => ['nullable', 'integer', 'exists:repair_order,repair_order_id'],
+        ]);
+
+        return response()->json([
+            'data' => $this->service->warrantyCandidates(
+                (int) $data['device_id'],
+                isset($data['exclude_order_id']) ? (int) $data['exclude_order_id'] : null,
+            ),
+        ]);
+    }
+
+    /** GET /api/repair-orders/{id}/warranty-coverage — прошлые работы/детали. */
+    public function warrantyCoverage(int $id): JsonResponse
+    {
+        $order = $this->service->warrantyCoverage($id);
+
+        if ($order === null) {
+            return response()->json(['error' => 'Заявка не найдена.'], 404);
+        }
+
+        return response()->json(['data' => $order]);
+    }
     /** POST /api/repair-orders — C2: оформление новой заявки. */
     public function store(Request $request): JsonResponse
     {

@@ -159,6 +159,16 @@ class DeviceRepository extends BaseRepository
             $bindings[] = (string) $filters['manufacturer'];
         }
 
+        if (! empty($filters['available_only'])) {
+            $conditions[] = 'NOT EXISTS (
+                SELECT 1
+                FROM repair_order busy
+                WHERE busy.device_id = d.device_id
+                  AND busy.deleted_at IS NULL
+                  AND busy.request_status_id NOT IN (5, 6)
+            )';
+        }
+
         return implode("\n              AND ", $conditions);
     }
 

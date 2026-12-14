@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\PaymentRuleException;
 use App\Services\RepairOrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -64,14 +65,22 @@ class RepairOrderDetailsController extends Controller
     {
         $data = $this->validatePayment($request);
 
-        return $this->respond($this->service->addPayment($id, $data));
+        try {
+            return $this->respond($this->service->addPayment($id, $data));
+        } catch (PaymentRuleException $exception) {
+            return $this->paymentError($exception);
+        }
     }
 
     public function updatePayment(Request $request, int $id, int $paymentId): JsonResponse
     {
         $data = $this->validatePayment($request);
 
-        return $this->respond($this->service->replacePayment($id, $paymentId, $data));
+        try {
+            return $this->respond($this->service->replacePayment($id, $paymentId, $data));
+        } catch (PaymentRuleException $exception) {
+            return $this->paymentError($exception);
+        }
     }
 
     public function deletePayment(int $id, int $paymentId): JsonResponse
@@ -83,6 +92,17 @@ class RepairOrderDetailsController extends Controller
         return response()->json(['data' => ['id' => $id]]);
     }
 
+    public function addRefund(Request $request, int $id): JsonResponse
+    {
+        $data = $this->validateRefund($request);
+
+        try {
+            return $this->respond($this->service->addRefund($id, $data));
+        } catch (PaymentRuleException $exception) {
+            return $this->paymentError($exception);
+        }
+    }
+
     /** @return array<string, mixed> */
     private function validateWork(Request $request): array
     {
@@ -91,6 +111,7 @@ class RepairOrderDetailsController extends Controller
             'performed_on' => ['required', 'date_format:Y-m-d'],
             'actual_hours' => ['required', 'numeric', 'gt:0'],
             'price_at_work' => ['required', 'numeric', 'min:0'],
+            'warranty_voided' => ['sometimes', 'boolean'],
             'note' => ['nullable', 'string', 'max:2000'],
         ], [
             'work_type_id.required' => 'Выберите работу.',
@@ -107,6 +128,7 @@ class RepairOrderDetailsController extends Controller
             'part_id' => ['required', 'integer', 'exists:part,part_id'],
             'qty' => ['required', 'integer', 'min:1'],
             'price_at_install' => ['required', 'numeric', 'min:0'],
+            'warranty_voided' => ['sometimes', 'boolean'],
             'installed_on' => ['required', 'date_format:Y-m-d'],
         ], [
             'part_id.required' => 'Выберите запчасть.',
@@ -136,6 +158,24 @@ class RepairOrderDetailsController extends Controller
         ]);
     }
 
+    /** @return array<string, mixed> */
+    private function validateRefund(Request $request): array
+    {
+        $activeEmployee = Rule::exists('employee', 'employee_id')
+            ->where(fn ($query) => $query->where('is_active', true));
+
+        return $request->validate([
+            'employee_id' => ['required', 'integer', $activeEmployee],
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'refund_method' => ['required', 'string', Rule::in(['наличные', 'карта', 'перевод'])],
+            'refunded_at' => ['nullable', 'date'],
+        ], [
+            'employee_id.required' => 'Выберите сотрудника, оформившего возврат.',
+            'amount.gt' => 'Сумма возврата должна быть больше нуля.',
+            'refund_method.in' => 'Недопустимый способ возврата.',
+        ]);
+    }
+
     /** @param array<string, mixed>|null $order */
     private function respond(?array $order): JsonResponse
     {
@@ -149,5 +189,15 @@ class RepairOrderDetailsController extends Controller
     private function notFound(): JsonResponse
     {
         return response()->json(['error' => 'Запись не найдена'], 404);
+    }
+
+    private function paymentError(PaymentRuleException $exception): JsonResponse
+    {
+        $status = $exception->rule === 'repair_order_not_found' ? 404 : 422;
+
+        return response()->json([
+            'error' => $exception->getMessage(),
+            'code' => $exception->rule,
+        ], $status);
     }
 }

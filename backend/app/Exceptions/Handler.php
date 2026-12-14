@@ -18,6 +18,18 @@ class Handler extends ExceptionHandler
     {
         parent::register();
 
+        // Ошибки бизнес-правил заявки.
+        $this->renderable(function (OrderRuleException $e, $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'error' => $e->getMessage(),
+                'code' => $e->rule,
+            ], $e->rule === 'repair_order_not_found' ? 404 : 422);
+        });
+
         // QueryException наследует PDOException, поэтому достаточно одного обработчика.
         $this->renderable(function (PDOException $e, $request) {
             return $this->databaseError($e, $request);
