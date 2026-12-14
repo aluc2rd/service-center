@@ -61,7 +61,8 @@ GRANT SELECT ON
     public.employee,
     public.performed_work,
     public.installed_part,
-    public.payment
+    public.payment,
+    public.refund
 TO service_center_app;
 
 -- 5. Явный запрет записи: INSERT/UPDATE/DELETE невозможны.
@@ -72,8 +73,9 @@ REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
 -- 6. Права записи по таблице трассировки ЛР2 (C2, C3, C4, C6).
 --    C2: INSERT client, device, repair_order.
 --    C3: INSERT performed_work, installed_part; UPDATE repair_order.
---    C4: DELETE repair_order; строки дочерних таблиц удаляются каскадом.
+--    C4: soft delete repair_order (UPDATE deleted_at); физического DELETE нет.
 --    C6: INSERT payment.
+--    C7: INSERT refund — возврат средств при уменьшении стоимости работ.
 --    Каталоги device_type, device_model, request_status, work_type, part
 --    и employee не изменяются ни одним сценарием — остаются только SELECT.
 --    client/device не редактируются и не удаляются: только INSERT в C2.
@@ -86,7 +88,8 @@ GRANT INSERT ON
     public.repair_order,
     public.performed_work,
     public.installed_part,
-    public.payment
+    public.payment,
+    public.refund
 TO service_center_app;
 
 GRANT UPDATE ON
@@ -94,7 +97,6 @@ GRANT UPDATE ON
 TO service_center_app;
 
 GRANT DELETE ON
-    public.repair_order,
     public.performed_work,
     public.installed_part,
     public.payment
@@ -106,7 +108,8 @@ GRANT USAGE, SELECT ON SEQUENCE
     public.client_client_id_seq,
     public.device_device_id_seq,
     public.repair_order_repair_order_id_seq,
-    public.payment_payment_id_seq
+    public.payment_payment_id_seq,
+    public.refund_refund_id_seq
 TO service_center_app;
 
 -- 7. На шаге 2 сессия не read-only принудительно: проверяем именно

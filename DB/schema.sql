@@ -22,7 +22,8 @@ BEGIN;
 -- 0. Удаление ранее созданных таблиц (первыми перечислены дочерние)
 -- ----------------------------------------------------------------------------
 
-DROP TABLE IF EXISTS payment,
+DROP TABLE IF EXISTS refund,
+                     payment,
                      installed_part,
                      performed_work,
                      repair_order,
@@ -173,6 +174,7 @@ CREATE TABLE repair_order
     diagnostics_result   text,
     planned_ready_on     date,
     issued_at            timestamptz,
+    deleted_at           timestamptz,        -- soft delete: строка остаётся в БД
 
     CONSTRAINT repair_order_submission_method_check
         CHECK (submission_method IN ('онлайн', 'в пункте', 'курьер')),
@@ -212,6 +214,7 @@ CREATE TABLE performed_work
     note            text,
     warranty_days   integer       NOT NULL DEFAULT 0,
     warranty_until  date,
+    warranty_voided boolean       NOT NULL DEFAULT false,
 
     CONSTRAINT performed_work_pkey PRIMARY KEY (repair_order_id, work_type_id),
     CONSTRAINT performed_work_actual_hours_check CHECK (actual_hours > 0),
@@ -235,6 +238,7 @@ CREATE TABLE installed_part
     installed_on    date          NOT NULL,
     warranty_days   integer       NOT NULL DEFAULT 0,
     warranty_until  date,
+    warranty_voided boolean       NOT NULL DEFAULT false,
 
     CONSTRAINT installed_part_pkey PRIMARY KEY (repair_order_id, part_id),
     CONSTRAINT installed_part_qty_check CHECK (qty > 0),
@@ -272,6 +276,27 @@ CREATE TABLE payment
         REFERENCES employee (employee_id) ON DELETE RESTRICT
 );
 
+-- 3.4. Возврат средств: отдельное финансовое событие, не уменьшающее payment.
+-- Нужен, когда после изменения работ/запчастей предоплата стала больше итога.
+CREATE TABLE refund
+(
+    refund_id       integer       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    repair_order_id integer       NOT NULL,
+    employee_id     integer       NOT NULL,
+    refunded_at     timestamptz   NOT NULL DEFAULT now(),
+    amount          numeric(10,2) NOT NULL,
+    refund_method   text          NOT NULL,
+
+    CONSTRAINT refund_amount_check CHECK (amount > 0),
+    CONSTRAINT refund_method_check
+        CHECK (refund_method IN ('наличные', 'карта', 'перевод')),
+
+    CONSTRAINT refund_repair_order_id_fkey FOREIGN KEY (repair_order_id)
+        REFERENCES repair_order (repair_order_id) ON DELETE CASCADE,
+    CONSTRAINT refund_employee_id_fkey FOREIGN KEY (employee_id)
+        REFERENCES employee (employee_id) ON DELETE RESTRICT
+);
+
 -- ----------------------------------------------------------------------------
 -- 4. Индексы на внешние ключи
 --    PostgreSQL не создаёт индекс под FK автоматически. Индексы объявлены для
@@ -288,10 +313,13 @@ CREATE INDEX repair_order_request_status_id_idx     ON repair_order   (request_s
 CREATE INDEX repair_order_accepted_employee_id_idx  ON repair_order   (accepted_employee_id);
 CREATE INDEX repair_order_assigned_employee_id_idx  ON repair_order   (assigned_employee_id);
 CREATE INDEX repair_order_primary_order_id_idx      ON repair_order   (primary_order_id);
+CREATE INDEX repair_order_deleted_at_idx             ON repair_order   (deleted_at);
 CREATE INDEX performed_work_work_type_id_idx        ON performed_work (work_type_id);
 CREATE INDEX installed_part_part_id_idx             ON installed_part (part_id);
 CREATE INDEX payment_repair_order_id_idx            ON payment        (repair_order_id);
 CREATE INDEX payment_employee_id_idx                ON payment        (employee_id);
+CREATE INDEX refund_repair_order_id_idx             ON refund         (repair_order_id);
+CREATE INDEX refund_employee_id_idx                 ON refund         (employee_id);
 
 -- ----------------------------------------------------------------------------
 -- 5. Комментарии: русские названия сущностей и атрибутов логической модели —
@@ -375,12 +403,14 @@ COMMENT ON COLUMN repair_order.intake_condition     IS 'Состояние и к
 COMMENT ON COLUMN repair_order.diagnostics_result   IS 'Результаты диагностики';
 COMMENT ON COLUMN repair_order.planned_ready_on     IS 'Плановая дата выдачи';
 COMMENT ON COLUMN repair_order.issued_at            IS 'Фактическая дата и время выдачи';
+COMMENT ON COLUMN repair_order.deleted_at           IS 'Дата soft delete; NULL — заявка активна';
 
 COMMENT ON COLUMN performed_work.repair_order_id IS 'Номер заявки (часть составного PK)';
 COMMENT ON COLUMN performed_work.work_type_id    IS 'Код вида работы (часть составного PK)';
 COMMENT ON COLUMN performed_work.performed_on    IS 'Дата выполнения';
 COMMENT ON COLUMN performed_work.actual_hours    IS 'Фактическая длительность, ч';
 COMMENT ON COLUMN performed_work.price_at_work   IS 'Цена на момент выполнения';
+COMMENT ON COLUMN performed_work.warranty_voided  IS 'Гарантия по работе аннулирована по вине потребителя';
 COMMENT ON COLUMN performed_work.note            IS 'Комментарий';
 
 COMMENT ON COLUMN installed_part.repair_order_id  IS 'Номер заявки (часть составного PK)';
@@ -388,6 +418,7 @@ COMMENT ON COLUMN installed_part.part_id         IS 'ID запчасти (час
 COMMENT ON COLUMN installed_part.qty             IS 'Количество';
 COMMENT ON COLUMN installed_part.price_at_install IS 'Цена на момент установки';
 COMMENT ON COLUMN installed_part.installed_on    IS 'Дата установки';
+COMMENT ON COLUMN installed_part.warranty_voided IS 'Гарантия по детали аннулирована по вине потребителя';
 
 COMMENT ON COLUMN payment.payment_id      IS 'ID платежа';
 COMMENT ON COLUMN payment.repair_order_id IS 'Номер заявки';
@@ -396,5 +427,13 @@ COMMENT ON COLUMN payment.paid_at         IS 'Дата и время плате�
 COMMENT ON COLUMN payment.amount          IS 'Сумма платежа';
 COMMENT ON COLUMN payment.payment_method  IS 'Способ оплаты';
 COMMENT ON COLUMN payment.purpose         IS 'Назначение платежа';
+
+COMMENT ON TABLE refund IS 'Возврат средств по заявке';
+COMMENT ON COLUMN refund.refund_id       IS 'ID возврата';
+COMMENT ON COLUMN refund.repair_order_id IS 'Номер заявки';
+COMMENT ON COLUMN refund.employee_id     IS 'Сотрудник, оформивший возврат';
+COMMENT ON COLUMN refund.refunded_at     IS 'Дата и время возврата';
+COMMENT ON COLUMN refund.amount          IS 'Сумма возврата';
+COMMENT ON COLUMN refund.refund_method   IS 'Способ возврата';
 
 COMMIT;
