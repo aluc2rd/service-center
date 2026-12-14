@@ -21,6 +21,38 @@
   margin-top: 22px;
 }
 
+.edit-details-warranty-banner {
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  padding: 9px 10px;
+  border: 1px solid #b7eb8f;
+  border-radius: 6px;
+  background: #f6ffed;
+  color: #237804;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.edit-details-void-warranty {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: 8px;
+  color: #cf1322;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.edit-details-void-warranty input {
+  margin: 2px 0 0;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
 .edit-details-block:first-of-type {
   margin-top: 0;
 }

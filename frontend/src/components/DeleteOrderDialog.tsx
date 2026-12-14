@@ -20,8 +20,9 @@ export default function DeleteOrderDialog({
   onCancel,
 }: Props) {
   const counts = preview?.counts;
+  const refundCount = counts?.refund ?? 0;
   const related = counts
-    ? counts.performed_work + counts.installed_part + counts.payment + counts.warranty_orders
+    ? counts.performed_work + counts.installed_part + counts.payment + refundCount + counts.warranty_orders
     : 0;
   const paymentTotal = counts ? Number(counts.payment_total) : 0;
   const warrantyNumbers = counts?.warranty_numbers ?? [];
@@ -43,10 +44,13 @@ export default function DeleteOrderDialog({
   const paymentsLabel = counts
     ? `${counts.payment} ${plural(counts.payment, 'платёж', 'платежа', 'платежей')}${counts.payment > 0 ? ` на сумму ${paymentTotal.toLocaleString('ru-RU')} ₽` : ''}`
     : '';
+  const refundsLabel = refundCount > 0
+    ? `${refundCount} ${plural(refundCount, 'возврат', 'возврата', 'возвратов')}`
+    : '';
 
   const warrantyLabel = warrantyNumbers.length > 1
-    ? `Гарантийные заявки № ${warrantyNumbers.join(', ')} потеряют ссылку на первичную заявку, но не будут удалены.`
-    : `Гарантийная заявка № ${warrantyNumbers[0] ?? ''} потеряет ссылку на первичную заявку, но не будет удалена.`;
+    ? `Гарантийные заявки № ${warrantyNumbers.join(', ')} сохранят ссылку на первичную заявку.`
+    : `Гарантийная заявка № ${warrantyNumbers[0] ?? ''} сохранит ссылку на первичную заявку.`;
 
   return (
     <div className="new-request-modal" role="dialog" aria-modal="true" aria-labelledby="delete-order-title">
@@ -62,7 +66,7 @@ export default function DeleteOrderDialog({
         </button>
         <h2 id="delete-order-title">
           <span className="delete-order-icon" aria-hidden="true">!</span>
-          Удалить заявку
+          Скрыть заявку
         </h2>
 
         {loading ? <p className="new-request-hint">Считаем связанные записи…</p> : null}
@@ -71,19 +75,21 @@ export default function DeleteOrderDialog({
         {preview ? (
           <>
             <p className="delete-order-question">
-              Вы уверены, что хотите удалить заявку № {preview.number} (клиент: {preview.client.full_name},
+              Заявка № {preview.number} (клиент: {preview.client.full_name},
               устройство: {preview.device.model}
-              {preview.device.serial_number ? `, серийный номер ${preview.device.serial_number}` : ''})?
+              {preview.device.serial_number ? `, серийный номер ${preview.device.serial_number}` : ''}) будет скрыта из списка.
+              Физического удаления нет: все данные останутся в БД.
             </p>
 
             {counts ? (
               related > 0 ? (
                 <div className="delete-order-consequences">
-                  <p>Вместе с заявкой будут удалены:</p>
+                  <p>Вместе с заявкой будут скрыты, но сохранены в БД:</p>
                   <ul>
                     <li>{worksLabel};</li>
                     <li>{partsLabel};</li>
                     <li>{paymentsLabel}.</li>
+                    {refundsLabel ? <li>{refundsLabel}.</li> : null}
                   </ul>
                   {counts.warranty_orders > 0 ? (
                     <p className="delete-order-warning">{warrantyLabel}</p>
@@ -96,6 +102,7 @@ export default function DeleteOrderDialog({
 
             <p className="delete-order-restrict-hint">
               Клиент, устройство и принявший сотрудник не удаляются: заявка ссылается на них.
+              Гарантийные сроки и история сохраняются.
             </p>
           </>
         ) : null}
@@ -110,7 +117,7 @@ export default function DeleteOrderDialog({
             onClick={onConfirm}
             disabled={deleting || loading || Boolean(error) || !preview}
           >
-            {deleting ? 'Удаление…' : 'Удалить'}
+            {deleting ? 'Скрытие…' : 'Скрыть'}
           </button>
         </div>
       </div>

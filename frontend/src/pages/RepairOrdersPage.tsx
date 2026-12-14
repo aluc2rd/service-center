@@ -175,6 +175,15 @@ export default function RepairOrdersPage() {
 
   /** C4: открыть диалог и посчитать связанные строки до DELETE. */
   const openDeleteDialog = useCallback(async (id: number) => {
+    const row = rows.find((item) => item.id === id);
+
+    const deletable = row?.status.name === 'Выдана' || row?.status.name === 'Отменена';
+
+    if (row && !deletable) {
+      setNotice('Удалять можно только выданные и отменённые заявки.');
+      return;
+    }
+
     setDeleteId(id);
     setDeletePreview(null);
     setDeleteError(null);
@@ -193,7 +202,7 @@ export default function RepairOrdersPage() {
     } finally {
       setDeleteLoading(false);
     }
-  }, [reloadList]);
+  }, [reloadList, rows]);
 
   /** C4: подтверждённое удаление; 0 строк и 23503 обрабатываются отдельно. */
   const confirmDelete = useCallback(async () => {
@@ -208,7 +217,7 @@ export default function RepairOrdersPage() {
       await repairOrdersApi.delete(deleteId);
       setDeleteId(null);
       setDeletePreview(null);
-      setNotice('Заявка удалена. Список обновлён.');
+      setNotice('Заявка скрыта. Список обновлён.');
       reloadList();
     } catch (requestError: unknown) {
       if (requestError instanceof ApiError && requestError.status === 404) {

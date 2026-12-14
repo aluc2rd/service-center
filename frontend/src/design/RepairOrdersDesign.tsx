@@ -4,6 +4,7 @@ import type { DictionaryItem, RepairOrderListItem } from '../api/types';
 import { formatDateOnly } from '../utils/formatters';
 import '../design/styles/fonts.css';
 import '../design/styles/indexE1.css';
+import '../design/styles/contentWidth.css';
 import '../design/styles/controls.css';
 import '../design/styles/appHeader.css';
 
@@ -116,6 +117,7 @@ function RepairOrderRow({
 }) {
   const palette = paletteFor(row?.status);
   const warranty = Boolean(row?.primary_order_id);
+  const deletable = row?.status.name === 'Выдана' || row?.status.name === 'Отменена';
 
   return (
     <div
@@ -309,22 +311,24 @@ function RepairOrderRow({
           })}
         />
         <img
-          className="framer-i40Z4 framer-1wjqypg repair-clickable"
+          className={`framer-i40Z4 framer-1wjqypg${deletable ? ' repair-clickable' : ' repair-delete-disabled'}`}
           data-framer-name="Trash"
           src="images/trash-red.svg"
           width="24"
           height="24"
           alt="Удалить"
           role="button"
-          tabIndex={row ? 0 : -1}
+          tabIndex={row && deletable ? 0 : -1}
           aria-label={row ? `Удалить заявку № ${row.number}` : 'Удалить заявку'}
+          aria-disabled={!deletable}
+          title={!deletable ? 'Удалять можно только выданные и отменённые заявки' : undefined}
           onClick={() => {
-            if (row) {
+            if (row && deletable) {
               onDelete?.(row.id);
             }
           }}
           onKeyDown={(event) => activateOnKey(event, () => {
-            if (row) {
+            if (row && deletable) {
               onDelete?.(row.id);
             }
           })}

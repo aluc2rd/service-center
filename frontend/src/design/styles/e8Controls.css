@@ -35,3 +35,154 @@
   font-size: 12px;
   line-height: 1.5;
 }
+
+.e8-hint {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #fffbe6;
+  color: #8c6d1f;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.e8-paid {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #b7eb8f;
+  border-radius: 6px;
+  background: #f6ffed;
+  color: #389e0d;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.e8-closed {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #ffccc7;
+  border-radius: 6px;
+  background: #fff1f0;
+  color: #cf1322;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.e8-refunded-note {
+  margin-top: 6px;
+  color: #8c6d1f;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.e8-warranty {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #b7eb8f;
+  border-radius: 6px;
+  background: #f6ffed;
+  color: #237804;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.e8-warranty-partial {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #ffe58f;
+  border-radius: 6px;
+  background: #fffbe6;
+  color: #8c6d1f;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.e8-refund {
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ffd591;
+  border-radius: 6px;
+  background: #fffbe6;
+}
+
+.e8-refund-title {
+  color: #ad6800;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.e8-refund-sum {
+  color: #ad6800;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 13px;
+}
+
+.e8-refund-field {
+  display: grid;
+  gap: 4px;
+  color: #595959;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+}
+
+.e8-refund-field .new-request-combobox {
+  width: 100%;
+}
+
+.e8-refund-field .new-request-control {
+  width: 100%;
+}
+
+.e8-refund-save {
+  justify-self: start;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #fa8c16;
+  color: #fff;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.e8-refund-save.e8-save-disabled {
+  background: #d9d9d9 !important;
+  cursor: not-allowed;
+}
+
+.e8-refund-row .e8-refund-amount {
+  color: #cf1322;
+}
+
+.e8-save-disabled {
+  background: #d9d9d9 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+
+.e8-back-link {
+  align-self: center;
+  color: #1677ff;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.e8-back-link:hover {
+  text-decoration: underline;
+}

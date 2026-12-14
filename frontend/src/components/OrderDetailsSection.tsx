@@ -22,6 +22,7 @@ type WorkDraft = {
   actual_hours: string;
   price_at_work: string;
   note: string;
+  warranty_voided: boolean;
 };
 
 type PartDraft = {
@@ -29,6 +30,7 @@ type PartDraft = {
   qty: string;
   price_at_install: string;
   installed_on: string;
+  warranty_voided: boolean;
 };
 
 type Editor =
@@ -48,6 +50,7 @@ const emptyWork = (): WorkDraft => ({
   actual_hours: '1',
   price_at_work: '0',
   note: '',
+  warranty_voided: false,
 });
 
 const emptyPart = (): PartDraft => ({
@@ -55,6 +58,7 @@ const emptyPart = (): PartDraft => ({
   qty: '1',
   price_at_install: '0',
   installed_on: today(),
+  warranty_voided: false,
 });
 
 const workDraft = (work: PerformedWork): WorkDraft => ({
@@ -63,6 +67,7 @@ const workDraft = (work: PerformedWork): WorkDraft => ({
   actual_hours: work.actual_hours ?? '1',
   price_at_work: work.price,
   note: work.note ?? '',
+  warranty_voided: work.warranty_voided,
 });
 
 const partDraft = (part: RepairOrderDetail['parts'][number]): PartDraft => ({
@@ -70,6 +75,7 @@ const partDraft = (part: RepairOrderDetail['parts'][number]): PartDraft => ({
   qty: String(part.qty),
   price_at_install: part.price,
   installed_on: part.installed_on.slice(0, 10),
+  warranty_voided: part.warranty_voided,
 });
 
 export default function OrderDetailsSection({ order, onChanged }: Props) {
@@ -78,6 +84,31 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [warrantyCoverage, setWarrantyCoverage] = useState<RepairOrderDetail | null>(null);
+
+  useEffect(() => {
+    if (!order.primary_order_id) {
+      setWarrantyCoverage(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+    repairOrdersApi.getWarrantyCoverage(order.primary_order_id)
+      .then((detail) => {
+        if (!cancelled) {
+          setWarrantyCoverage(detail);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setWarrantyCoverage(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [order.primary_order_id]);
 
   useEffect(() => {
     Promise.all([dictionariesApi.getWorkTypes(), dictionariesApi.getParts()])
@@ -90,6 +121,23 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
 
   const totals = order.totals ?? { works_total: '0', parts_total: '0', paid_total: '0' };
   const total = Number(totals.works_total) + Number(totals.parts_total);
+  const warrantyActiveToday = Boolean(order.warranty_active);
+
+  const coveredWork = (workTypeId: string, performedOn: string): boolean =>
+    Boolean(warrantyCoverage?.works.some(
+      (work) => !work.warranty_voided
+        && String(work.work_type_id) === workTypeId
+        && work.warranty_until !== null
+        && work.warranty_until >= performedOn,
+    ));
+
+  const coveredPart = (partId: string, installedOn: string): boolean =>
+    Boolean(warrantyCoverage?.parts.some(
+      (part) => !part.warranty_voided
+        && String(part.part_id) === partId
+        && part.warranty_until !== null
+        && part.warranty_until >= installedOn,
+    ));
 
   const save = async () => {
     if (!editor || saving) {
@@ -106,6 +154,7 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
           performed_on: editor.draft.performed_on,
           actual_hours: Number(editor.draft.actual_hours),
           price_at_work: Number(editor.draft.price_at_work),
+          warranty_voided: editor.draft.warranty_voided,
           note: editor.draft.note.trim() || null,
         };
 
@@ -119,6 +168,7 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
           part_id: Number(editor.draft.part_id),
           qty: Number(editor.draft.qty),
           price_at_install: Number(editor.draft.price_at_install),
+          warranty_voided: editor.draft.warranty_voided,
           installed_on: editor.draft.installed_on,
         };
 
@@ -169,6 +219,11 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
       {renderError()}
 
       <div className="edit-details-block">
+        {warrantyActiveToday ? (
+          <div className="edit-details-warranty-banner">
+            Гарантийные работы и детали по этой заявке не оплачиваются; остальные услуги оплачиваются по обычному счёту.
+          </div>
+        ) : null}
         <div className="edit-details-heading">
           <h3>Выполненные работы</h3>
           <div className="edit-details-heading-actions">
@@ -192,12 +247,13 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                   value={editor.draft.work_type_id}
                   onChange={(event: ChangeEvent<HTMLSelectElement>) => {
                     const workType = workTypes.find((item) => String(item.id) === event.target.value);
+                    const covered = !editor.draft.warranty_voided && coveredWork(event.target.value, editor.draft.performed_on);
                     setEditor({
                       ...editor,
                       draft: {
                         ...editor.draft,
                         work_type_id: event.target.value,
-                        price_at_work: workType ? workType.price : '0',
+                        price_at_work: covered ? '0' : (workType ? workType.price : '0'),
                         actual_hours: workType?.norm_hours ?? editor.draft.actual_hours,
                       },
                     });
@@ -214,8 +270,19 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                 <input
                   type="date"
                   value={editor.draft.performed_on}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, performed_on: event.target.value } })}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                    const performedOn = event.target.value;
+                    const workType = workTypes.find((item) => String(item.id) === editor.draft.work_type_id);
+                    const covered = !editor.draft.warranty_voided && coveredWork(editor.draft.work_type_id, performedOn);
+                    setEditor({
+                      ...editor,
+                      draft: {
+                        ...editor.draft,
+                        performed_on: performedOn,
+                        price_at_work: covered ? '0' : (workType ? workType.price : editor.draft.price_at_work),
+                      },
+                    });
+                  }}
                 />
               </label>
               <label className="edit-details-field">
@@ -247,6 +314,26 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                   onChange={(event: ChangeEvent<HTMLInputElement>) =>
                     setEditor({ ...editor, draft: { ...editor.draft, note: event.target.value } })}
                 />
+              </label>
+              <label className="edit-details-void-warranty">
+                <input
+                  type="checkbox"
+                  checked={editor.draft.warranty_voided}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                    const warrantyVoided = event.target.checked;
+                    const workType = workTypes.find((item) => String(item.id) === editor.draft.work_type_id);
+                    const covered = !warrantyVoided && coveredWork(editor.draft.work_type_id, editor.draft.performed_on);
+                    setEditor({
+                      ...editor,
+                      draft: {
+                        ...editor.draft,
+                        warranty_voided: warrantyVoided,
+                        price_at_work: covered ? '0' : (workType ? workType.price : editor.draft.price_at_work),
+                      },
+                    });
+                  }}
+                />
+                <span>Гарантия аннулирована по вине потребителя — работа оплачивается</span>
               </label>
             </div>
             <div className="edit-details-editor-actions">
@@ -284,9 +371,11 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                     <td>{work.actual_hours ?? '—'}</td>
                     <td>{rub(work.price)}</td>
                     <td>
-                      {work.warranty_days
-                        ? `${work.warranty_days} дн., до ${formatDateOnly(work.warranty_until)}`
-                        : '—'}
+                      {work.warranty_voided
+                        ? 'Аннулирована'
+                        : (work.warranty_days
+                          ? `${work.warranty_days} дн., до ${formatDateOnly(work.warranty_until)}`
+                          : '—')}
                     </td>
                     <td>{work.note || '—'}</td>
                     <td className="edit-details-actions">
@@ -337,12 +426,13 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                   value={editor.draft.part_id}
                   onChange={(event: ChangeEvent<HTMLSelectElement>) => {
                     const part = parts.find((item) => String(item.id) === event.target.value);
+                    const covered = !editor.draft.warranty_voided && coveredPart(event.target.value, editor.draft.installed_on);
                     setEditor({
                       ...editor,
                       draft: {
                         ...editor.draft,
                         part_id: event.target.value,
-                        price_at_install: part ? part.price : '0',
+                        price_at_install: covered ? '0' : (part ? part.price : '0'),
                       },
                     });
                   }}
@@ -360,6 +450,8 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                   min="1"
                   step="1"
                   value={editor.draft.qty}
+                  readOnly
+                  aria-readonly="true"
                   onChange={(event: ChangeEvent<HTMLInputElement>) =>
                     setEditor({ ...editor, draft: { ...editor.draft, qty: event.target.value } })}
                 />
@@ -380,9 +472,40 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                 <input
                   type="date"
                   value={editor.draft.installed_on}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    setEditor({ ...editor, draft: { ...editor.draft, installed_on: event.target.value } })}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                    const installedOn = event.target.value;
+                    const part = parts.find((item) => String(item.id) === editor.draft.part_id);
+                    const covered = !editor.draft.warranty_voided && coveredPart(editor.draft.part_id, installedOn);
+                    setEditor({
+                      ...editor,
+                      draft: {
+                        ...editor.draft,
+                        installed_on: installedOn,
+                        price_at_install: covered ? '0' : (part ? part.price : editor.draft.price_at_install),
+                      },
+                    });
+                  }}
                 />
+              </label>
+              <label className="edit-details-void-warranty">
+                <input
+                  type="checkbox"
+                  checked={editor.draft.warranty_voided}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                    const warrantyVoided = event.target.checked;
+                    const part = parts.find((item) => String(item.id) === editor.draft.part_id);
+                    const covered = !warrantyVoided && coveredPart(editor.draft.part_id, editor.draft.installed_on);
+                    setEditor({
+                      ...editor,
+                      draft: {
+                        ...editor.draft,
+                        warranty_voided: warrantyVoided,
+                        price_at_install: covered ? '0' : (part ? part.price : editor.draft.price_at_install),
+                      },
+                    });
+                  }}
+                />
+                <span>Гарантия аннулирована по вине потребителя — деталь оплачивается</span>
               </label>
             </div>
             <div className="edit-details-editor-actions">
@@ -423,9 +546,11 @@ export default function OrderDetailsSection({ order, onChanged }: Props) {
                     <td>{formatDateOnly(part.installed_on)}</td>
                     <td>{rub(part.total)}</td>
                     <td>
-                      {part.warranty_days
-                        ? `${part.warranty_days} дн., до ${formatDateOnly(part.warranty_until)}`
-                        : '—'}
+                      {part.warranty_voided
+                        ? 'Аннулирована'
+                        : (part.warranty_days
+                          ? `${part.warranty_days} дн., до ${formatDateOnly(part.warranty_until)}`
+                          : '—')}
                     </td>
                     <td className="edit-details-actions">
                       <button

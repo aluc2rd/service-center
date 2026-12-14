@@ -64,6 +64,14 @@
 }
 
 .repair-clickable,
+.repair-delete-disabled {
+  cursor: pointer;
+}
+
+.repair-delete-disabled {
+  cursor: not-allowed !important;
+  opacity: 0.45;
+}
 .repair-page-btn,
 .repair-sort {
   cursor: pointer;

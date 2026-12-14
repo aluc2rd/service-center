@@ -5,6 +5,7 @@ import type {
 } from '../api/types';
 import '../design/styles/fonts.css';
 import '../design/styles/indexE7.css';
+import '../design/styles/contentWidth.css';
 import '../design/styles/controls.css';
 
 interface Props {
@@ -393,7 +394,7 @@ export default function StatisticsDesign({
             </div>
             <div className="framer-1gghfhv" data-framer-name="Выручка считается по ценам на момент выполнения работ и установки запчастей, а не по текущему прайсу" data-framer-component-type="RichTextContainer" style={{ transform: 'none' } as CSSProperties}>
               <p dir="auto" style={frameText('12px', '400', '#8C8C8C')} className="framer-text">
-                <span style={frameText('12px', '400', '#8C8C8C')} className="framer-text">Выручка считается по ценам на момент выполнения работ и установки запчастей, а не по текущему прайсу</span>
+                <span style={frameText('12px', '400', '#8C8C8C')} className="framer-text">Количество заявок — без отменённых. Выручка — фактические платежи, включая отменённые заявки; средний чек — выручка на активную заявку.</span>
               </p>
             </div>
           </div>

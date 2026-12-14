@@ -101,6 +101,7 @@ export interface PerformedWork {
   price: string;
   warranty_days: number | null;
   warranty_until: string | null;
+  warranty_voided: boolean;
   performed_on: string;
   note: string | null;
 }
@@ -114,6 +115,7 @@ export interface InstalledPart {
   total: string;
   warranty_days: number | null;
   warranty_until: string | null;
+  warranty_voided: boolean;
   installed_on: string;
 }
 
@@ -126,10 +128,21 @@ export interface Payment {
   employee: EmployeeShort | null;
 }
 
+export interface Refund {
+  refund_id: number;
+  refunded_at: string;
+  amount: string;
+  refund_method: string;
+  employee: EmployeeShort | null;
+}
+
 export interface RepairOrderTotals {
   works_total: string;
   parts_total: string;
   paid_total: string;
+  refunded_total: string;
+  net_paid: string;
+  refund_due: string;
 }
 
 /** Карточка заявки (GET /repair-orders/{id}). */
@@ -137,6 +150,7 @@ export interface RepairOrderDetail {
   id: number;
   number: number;
   primary_order_id: number | null;
+  warranty_active: boolean;
   status: DictionaryItem;
   submission_method: SubmissionMethod;
   claimed_defect: string;
@@ -152,6 +166,7 @@ export interface RepairOrderDetail {
   works: PerformedWork[];
   parts: InstalledPart[];
   payments: Payment[];
+  refunds: Refund[];
   totals: RepairOrderTotals;
 }
 
@@ -220,4 +235,13 @@ export interface RepairOrderStatsRow extends RepairOrderStatsTotals {
 export interface RepairOrderStats {
   totals: RepairOrderStatsTotals;
   by_device_type: RepairOrderStatsRow[];
+}
+
+/** Заявка-кандидат для гарантийного обращения. */
+export interface WarrantyCandidate {
+  id: number;
+  number: number;
+  received_at: string;
+  status: string;
+  warranty_until: string | null;
 }

@@ -7,6 +7,7 @@ import type {
   RepairOrderDetail,
   RepairOrderStats,
   RepairOrderListItem,
+  WarrantyCandidate,
 } from './types';
 
 export interface RepairOrderFilters {
@@ -51,6 +52,7 @@ export interface WorkPayload {
   performed_on: string;
   actual_hours: number;
   price_at_work: number;
+  warranty_voided?: boolean;
   note?: string | null;
 }
 
@@ -58,6 +60,7 @@ export interface PartPayload {
   part_id: number;
   qty: number;
   price_at_install: number;
+  warranty_voided?: boolean;
   installed_on: string;
 }
 
@@ -67,6 +70,13 @@ export interface PaymentPayload {
   payment_method: string;
   purpose: string;
   paid_at?: string | null;
+}
+
+export interface RefundPayload {
+  employee_id: number;
+  amount: number;
+  refund_method: string;
+  refunded_at?: string | null;
 }
 
 export interface DeletePreview {
@@ -79,6 +89,7 @@ export interface DeletePreview {
     performed_work: number;
     installed_part: number;
     payment: number;
+    refund: number;
     payment_total: string;
     warranty_orders: number;
     warranty_numbers: number[];
@@ -107,6 +118,26 @@ export const repairOrdersApi = {
     );
 
     return data;
+  },
+
+  getWarrantyCandidates: async (
+    deviceId: number,
+    excludeOrderId?: number,
+  ): Promise<WarrantyCandidate[]> => {
+    const { data } = await apiClient.get<{ data: WarrantyCandidate[] }>(
+      '/repair-orders/warranty-candidates',
+      { params: { device_id: deviceId, exclude_order_id: excludeOrderId } },
+    );
+
+    return data.data;
+  },
+
+  getWarrantyCoverage: async (id: number): Promise<RepairOrderDetail> => {
+    const { data } = await apiClient.get<{ data: RepairOrderDetail }>(
+      `/repair-orders/${id}/warranty-coverage`,
+    );
+
+    return data.data;
   },
 
   getById: async (id: number): Promise<RepairOrderDetail> => {
@@ -213,6 +244,15 @@ export const repairOrdersApi = {
   addPayment: async (id: number, payload: PaymentPayload): Promise<RepairOrderDetail> => {
     const { data } = await apiClient.post<{ data: RepairOrderDetail }>(
       `/repair-orders/${id}/payments`,
+      payload,
+    );
+
+    return data.data;
+  },
+
+  addRefund: async (id: number, payload: RefundPayload): Promise<RepairOrderDetail> => {
+    const { data } = await apiClient.post<{ data: RepairOrderDetail }>(
+      `/repair-orders/${id}/refunds`,
       payload,
     );
 

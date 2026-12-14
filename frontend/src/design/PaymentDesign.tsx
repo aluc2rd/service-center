@@ -1,6 +1,7 @@
 // @ts-nocheck
 import './styles/fonts.css';
 import './styles/indexE8.css';
+import './styles/contentWidth.css';
 import './styles/controls.css';
 import './styles/newRequest.css';
 import './styles/e8Controls.css';
@@ -21,7 +22,10 @@ const rubAmount = (value) => {
 const worksPartsTotal = (order) =>
   Number(order?.totals?.works_total ?? 0) + Number(order?.totals?.parts_total ?? 0);
 const paidTotal = (order) => Number(order?.totals?.paid_total ?? 0);
-const remaining = (order) => Math.max(worksPartsTotal(order) - paidTotal(order), 0);
+const refundedTotal = (order) => Number(order?.totals?.refunded_total ?? 0);
+const netPaidTotal = (order) => paidTotal(order) - refundedTotal(order);
+const remaining = (order) => Math.max(worksPartsTotal(order) - netPaidTotal(order), 0);
+const refundDueOf = (order) => Math.max(netPaidTotal(order) - worksPartsTotal(order), 0);
 const lastPayment = (order) => order?.payments?.[order.payments.length - 1] ?? null;
 const capitalize = (value) => (value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : value);
 
@@ -46,18 +50,35 @@ export default function PaymentDesign({
   paymentMethod = 'карта',
   purpose = 'окончательный расчёт',
   saving = false,
+  refunding = false,
+  refundAmount = '0',
+  refundDue = 0,
   formError = null as string | null,
+  finalAllowed = false,
+  maxAmount = 0,
+  fullyPaid = false,
+  closed = false,
   onEmployeeChange,
   onAmountChange,
+  onRefundAmountChange,
   onPaymentMethodChange,
   onPurposeChange,
   onSave,
+  onRefund,
 }) {
   const payments = order?.payments ?? [];
+  const refunds = order?.refunds ?? [];
   const palette = paletteFor(order?.status);
   const total = worksPartsTotal(order);
+  const paid = paidTotal(order);
+  const refunded = refundedTotal(order);
   const rest = remaining(order);
+  const refund = refundDue > 0 ? refundDue : refundDueOf(order);
+  const hasRefund = refund > 0.005;
+  const warrantyFree = Boolean(order?.primary_order_id && order?.warranty_active) && total <= 0.005 && !hasRefund;
+  const warrantyPartial = Boolean(order?.primary_order_id && order?.warranty_active) && total > 0.005 && !hasRefund;
   const last = lastPayment(order);
+  const controlsDisabled = saving || fullyPaid || closed || hasRefund;
 
   const employeeOptions = (employees as Array<{ id: number; full_name: string; specialization?: string }>).map((employee) => ({
     value: String(employee.id),
@@ -72,10 +93,12 @@ export default function PaymentDesign({
     { value: 'перевод', label: 'Перевод' },
   ];
 
-  const purposeOptions = [
-    { value: 'предоплата', label: 'Предоплата' },
-    { value: 'окончательный расчёт', label: 'Окончательный расчёт' },
-  ];
+  const purposeOptions = finalAllowed
+    ? [
+        { value: 'предоплата', label: 'Предоплата' },
+        { value: 'окончательный расчёт', label: 'Окончательный расчёт' },
+      ]
+    : [{ value: 'предоплата', label: 'Предоплата' }];
 
   return (
     <div id="main">
@@ -206,21 +229,24 @@ export default function PaymentDesign({
                 <div className="framer-gwefa3" data-border="true" data-framer-name="Внесено ранее — значение">
                   <div className="framer-o9l0b5" data-framer-name="1 000 ₽ (предоплата, карта, 19.09.2026)" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                     <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#595959" }} className="framer-text">
-                      <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#595959" }} className="framer-text">{last ? `${rub(order?.totals.paid_total)} (${capitalize(last.purpose)}, ${capitalize(last.payment_method)}, ${formatDateOnly(last.paid_at)})` : 'Платежей не было'}</span>
+                      <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#595959" }} className="framer-text">{last ? `${rub(paid)} (${capitalize(last.purpose)}, ${capitalize(last.payment_method)}, ${formatDateOnly(last.paid_at)})` : 'Платежей не было'}</span>
                     </p>
                   </div>
                 </div>
               </div>
+              {refunded > 0 ? (
+                <div className="e8-refunded-note">Возвращено ранее: {rub(refunded)}</div>
+              ) : null}
               <div className="framer-zd44jp" data-framer-name="Остаток к оплате">
                 <div className="framer-1qnavtq" data-framer-name="Остаток к оплате" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                   <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
-                    <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">Остаток к оплате</span>
+                    <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{hasRefund ? 'К возврату' : 'Остаток к оплате'}</span>
                   </p>
                 </div>
                 <div className="framer-92lh11" data-border="true" data-framer-name="Остаток к оплате — значение">
                   <div className="framer-7wokt" data-framer-name="3 750 ₽" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                     <p dir="auto" style={{ "--font-selector": "SW50ZXItU2VtaUJvbGQ=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "16px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "600", "--framer-line-height": "1.5em", "--framer-text-color": "#1677FF" }} className="framer-text">
-                      <span style={{ "--font-selector": "SW50ZXItU2VtaUJvbGQ=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "16px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "600", "--framer-text-color": "#1677FF" }} className="framer-text">{rub(rest)}</span>
+                      <span style={{ "--font-selector": "SW50ZXItU2VtaUJvbGQ=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "16px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "600", "--framer-text-color": "#1677FF" }} className="framer-text">{rub(hasRefund ? refund : rest)}</span>
                     </p>
                   </div>
                 </div>
@@ -232,7 +258,82 @@ export default function PaymentDesign({
                   <span style={{ "--font-selector": "SW50ZXItU2VtaUJvbGQ=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "18px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "600", "--framer-text-color": "#262626" }} className="framer-text">Платёж</span>
                 </p>
               </div>
+              {hasRefund && !closed ? (
+                <div className="e8-refund">
+                  <div className="e8-refund-title">Возврат средств</div>
+                  <div className="e8-refund-sum">К возврату: {rub(refund)}</div>
+                  <div className="e8-refund-field">
+                    <span>Сотрудник, оформивший возврат</span>
+                    <SearchableSelect
+                      options={employeeOptions}
+                      value={employeeId}
+                      onChange={(value) => onEmployeeChange?.(value)}
+                      placeholder="Выберите сотрудника"
+                      searchPlaceholder="Начните вводить ФИО"
+                      disabled={refunding}
+                      ariaLabel="Сотрудник, оформивший возврат"
+                    />
+                  </div>
+                  <div className="e8-refund-field">
+                    <span>Сумма возврата, ₽</span>
+                    <input
+                      className="new-request-control"
+                      type="number"
+                      min="0.01"
+                      max={refund}
+                      step="0.01"
+                      value={refundAmount}
+                      onChange={(event) => onRefundAmountChange?.(event.target.value)}
+                      disabled={refunding}
+                      aria-label="Сумма возврата"
+                    />
+                  </div>
+                  <div className="e8-refund-field">
+                    <span>Способ возврата</span>
+                    <SearchableSelect
+                      options={methodOptions}
+                      value={paymentMethod}
+                      onChange={(value) => onPaymentMethodChange?.(value)}
+                      placeholder="Выберите способ"
+                      searchPlaceholder="Начните вводить способ"
+                      disabled={refunding}
+                      ariaLabel="Способ возврата"
+                    />
+                  </div>
+                  <div
+                    className={`e8-refund-save repair-clickable${refunding ? ' e8-save-disabled' : ''}`}
+                    role="button"
+                    tabIndex={refunding ? -1 : 0}
+                    aria-disabled={refunding}
+                    onClick={() => {
+                      if (!refunding) {
+                        onRefund?.();
+                      }
+                    }}
+                  >
+                    {refunding ? 'Возврат…' : 'Вернуть средства'}
+                  </div>
+                </div>
+              ) : null}
               {formError ? <div className="e8-form-error" role="alert">{formError}</div> : null}
+              {closed ? (
+                <div className="e8-closed" role="status">
+                  Заявка закрыта: оплата недоступна.
+                </div>
+              ) : warrantyFree ? (
+                <div className="e8-warranty" role="status">
+                  Гарантийный случай: оплата не требуется.
+                </div>
+              ) : fullyPaid ? (
+                <div className="e8-paid" role="status">
+                  Оплачено полностью. Дополнительный платёж не требуется.
+                </div>
+              ) : null}
+              {warrantyPartial ? (
+                <div className="e8-warranty-partial" role="status">
+                  Гарантийные позиции не оплачиваются; остальные услуги включены в счёт.
+                </div>
+              ) : null}
               <div className="framer-4u32qu" data-framer-name="Заявка">
                 <div className="framer-worurt" data-framer-name="Заявка" data-framer-component-type="RichTextContainer" style={{ transform: "none" }}>
                   <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
@@ -279,6 +380,7 @@ export default function PaymentDesign({
                     onChange={(value) => onEmployeeChange?.(value)}
                     placeholder="Выберите сотрудника"
                     searchPlaceholder="Начните вводить ФИО или специализацию"
+                    disabled={controlsDisabled}
                     ariaLabel="Сотрудник, принявший оплату"
                   />
                 </div>
@@ -294,10 +396,11 @@ export default function PaymentDesign({
                     className="new-request-control"
                     type="number"
                     min="0.01"
+                    max={maxAmount}
                     step="0.01"
                     value={amount}
                     onChange={(event) => onAmountChange?.(event.target.value)}
-                    disabled={saving}
+                    disabled={controlsDisabled}
                     aria-label="Сумма платежа"
                   />
                 </div>
@@ -320,6 +423,7 @@ export default function PaymentDesign({
                     onChange={(value) => onPaymentMethodChange?.(value)}
                     placeholder="Выберите способ"
                     searchPlaceholder="Начните вводить способ оплаты"
+                    disabled={controlsDisabled}
                     ariaLabel="Способ оплаты"
                   />
                 </div>
@@ -337,18 +441,25 @@ export default function PaymentDesign({
                     onChange={(value) => onPurposeChange?.(value)}
                     placeholder="Выберите назначение"
                     searchPlaceholder="Начните вводить назначение"
+                    disabled={controlsDisabled}
                     ariaLabel="Назначение платежа"
                   />
                 </div>
+                {!finalAllowed ? (
+                  <div className="e8-hint">
+                    Окончательный расчёт доступен только для заявки в статусе «Готова к выдаче».
+                  </div>
+                ) : null}
               </div>
               <div className="framer-18puq60" data-framer-name="Действия">
                 <div
-                  className="framer-15dp8ga repair-clickable"
+                  className={`framer-15dp8ga repair-clickable${controlsDisabled ? ' e8-save-disabled' : ''}`}
                   data-framer-name="Сохранить"
                   role="button"
-                  tabIndex={0}
+                  tabIndex={controlsDisabled ? -1 : 0}
+                  aria-disabled={controlsDisabled}
                   onClick={() => {
-                    if (!saving) {
+                    if (!controlsDisabled) {
                       onSave?.();
                     }
                   }}
@@ -366,6 +477,11 @@ export default function PaymentDesign({
                     </p>
                   </div>
                 </a>
+                {fullyPaid || closed ? (
+                  <a className="e8-back-link" href={`/repair-orders/${order?.id}/edit`}>
+                    Вернуться к заявке
+                  </a>
+                ) : null}
               </div>
             </div>
           </div>
@@ -429,6 +545,25 @@ export default function PaymentDesign({
                       <p dir="auto" style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-line-height": "1.5em", "--framer-text-color": "#262626" }} className="framer-text">
                         <span style={{ "--font-selector": "SW50ZXI=", "--framer-font-family": "\"Inter\"", "--framer-font-size": "14px", "--framer-font-style": "normal", "--framer-font-variation-axes": "normal", "--framer-font-weight": "400", "--framer-text-color": "#262626" }} className="framer-text">{payment.employee?.full_name ?? '—'}</span>
                       </p>
+                    </div>
+                  </div>
+                ))}
+                {refunds.map((refundRow, index) => (
+                  <div key={`refund-${refundRow.refund_id}-${index}`} className="framer-1m7a9ga e8-refund-row" data-framer-name="Возврат">
+                    <div className="framer-14wzhi2" data-framer-component-type="RichTextContainer">
+                      <p className="framer-text"><span className="framer-text">{formatDateTime(refundRow.refunded_at)}</span></p>
+                    </div>
+                    <div className="framer-5pbx9e" data-framer-component-type="RichTextContainer">
+                      <p className="framer-text"><span className="framer-text e8-refund-amount">−{rub(refundRow.amount)}</span></p>
+                    </div>
+                    <div className="framer-dnsfkd" data-framer-component-type="RichTextContainer">
+                      <p className="framer-text"><span className="framer-text">{capitalize(refundRow.refund_method)}</span></p>
+                    </div>
+                    <div className="framer-4qyac2" data-framer-component-type="RichTextContainer">
+                      <p className="framer-text"><span className="framer-text">Возврат</span></p>
+                    </div>
+                    <div className="framer-kgodvn" data-framer-component-type="RichTextContainer">
+                      <p className="framer-text"><span className="framer-text">{refundRow.employee?.full_name ?? '—'}</span></p>
                     </div>
                   </div>
                 ))}
