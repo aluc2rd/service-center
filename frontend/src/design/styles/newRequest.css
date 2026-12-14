@@ -60,6 +60,64 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
+.new-request-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.new-request-fieldset:disabled .new-request-control,
+.new-request-fieldset:disabled .new-request-combobox-display,
+.new-request-fieldset:disabled .new-request-link,
+.new-request-fieldset:disabled .edit-details-add,
+.new-request-fieldset:disabled .edit-details-action {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.new-request-warranty {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #b7eb8f;
+  border-radius: 6px;
+  background: #f6ffed;
+}
+
+.new-request-warranty-title {
+  margin-bottom: 6px;
+  color: #237804;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.new-request-warranty-empty {
+  color: #8c6d1f;
+  font-size: 12px;
+}
+
+.new-request-warranty-list {
+  display: grid;
+  gap: 4px;
+}
+
+.new-request-warranty-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #595959;
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 12px;
+}
+
+.new-request-warranty-item span:last-child {
+  white-space: nowrap;
+  color: #237804;
+}
+
 .new-request-banner {
   margin-bottom: 20px;
   padding: 9px 12px;

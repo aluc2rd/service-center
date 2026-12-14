@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import { repairOrdersApi } from '../api/repairOrdersApi';
 import type {
   ClientListItem,
   DeviceListItem,
@@ -7,6 +8,7 @@ import type {
   EmployeeItem,
   RepairOrderDetail,
 } from '../api/types';
+import { formatDateOnly } from '../utils/formatters';
 import SearchableSelect from '../components/SearchableSelect';
 import OrderDetailsSection from '../components/OrderDetailsSection';
 import './styles/appHeader.css';
@@ -33,6 +35,8 @@ interface Props {
   mode?: 'create' | 'edit';
   orderNumber?: number;
   order?: RepairOrderDetail;
+  locked?: boolean;
+  canIssue?: boolean;
   showCreateLinks?: boolean;
   values: NewRequestValues;
   errors: NewRequestErrors;
@@ -66,6 +70,8 @@ export default function NewRequestDesign({
   mode = 'create',
   orderNumber,
   order,
+  locked = false,
+  canIssue = false,
   showCreateLinks = true,
   values,
   errors,
@@ -86,6 +92,42 @@ export default function NewRequestDesign({
 }: Props) {
   const selectedClient = clients.find((client) => String(client.id) === values.clientId);
   const selectedDevice = devices.find((device) => String(device.id) === values.deviceId);
+
+  const [warrantyCoverage, setWarrantyCoverage] = useState<RepairOrderDetail | null>(null);
+
+  useEffect(() => {
+    if (!values.primaryOrderId) {
+      setWarrantyCoverage(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+    repairOrdersApi.getWarrantyCoverage(Number(values.primaryOrderId))
+      .then((detail) => {
+        if (!cancelled) {
+          setWarrantyCoverage(detail);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setWarrantyCoverage(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [values.primaryOrderId]);
+
+  const activeWarrantyWorks = warrantyCoverage?.works.filter(
+    (work) => !work.warranty_voided && work.warranty_until !== null && work.warranty_until >= new Date().toISOString().slice(0, 10),
+  ) ?? [];
+  const activeWarrantyParts = warrantyCoverage?.parts.filter(
+    (part) => !part.warranty_voided && part.warranty_until !== null && part.warranty_until >= new Date().toISOString().slice(0, 10),
+  ) ?? [];
+
+  const inProgressStatus = statuses.find((status) => status.name === 'В ремонте');
+  const assignedRequired = inProgressStatus !== undefined && String(inProgressStatus.id) === values.statusId;
 
   const clientOptions = useMemo(
     () => clients.map((client) => ({
@@ -181,6 +223,12 @@ export default function NewRequestDesign({
           </div>
 
           <form className="new-request-card" onSubmit={handleSubmit} noValidate>
+            {locked ? (
+              <div className="new-request-banner" role="status">
+                Заявка в статусе «{order?.status.name ?? 'закрыта'}»: изменения запрещены.
+              </div>
+            ) : null}
+            <fieldset className="new-request-fieldset" disabled={locked}>
             {submitError ? <div className="new-request-banner" role="alert">{submitError}</div> : null}
 
             <section className="new-request-section">
@@ -225,6 +273,11 @@ export default function NewRequestDesign({
                     />
                   )}
                   {errorFor(errors, 'deviceId')}
+                  {mode === 'create' && devices.length === 0 ? (
+                    <span className="new-request-hint">
+                      Нет свободных устройств: по всем уже есть активная заявка. Добавьте новое устройство.
+                    </span>
+                  ) : null}
                   {showCreateLinks ? (
                     <button type="button" className="new-request-link" onClick={onOpenDeviceModal}>
                       + Добавить устройство
@@ -314,10 +367,21 @@ export default function NewRequestDesign({
                   >
                     <option value="">Выберите статус</option>
                     {statuses.map((status) => (
-                      <option key={status.id} value={status.id}>{status.name}</option>
+                      <option
+                        key={status.id}
+                        value={status.id}
+                        disabled={status.name === 'Выдана' && !canIssue && String(status.id) !== values.statusId}
+                      >
+                        {status.name}
+                      </option>
                     ))}
                   </select>
                   {errorFor(errors, 'statusId')}
+                  {!canIssue && !locked ? (
+                    <span className="new-request-hint">
+                      Статус «Выдана» доступен только после полной оплаты заявки.
+                    </span>
+                  ) : null}
                 </label>
 
                 <label className={`new-request-field${errors.acceptedEmployeeId ? ' new-request-field--error' : ''}`}>
@@ -335,8 +399,10 @@ export default function NewRequestDesign({
               </div>
 
               <div className="new-request-grid">
-                <label className="new-request-field">
-                  <span className="new-request-label">Исполнитель</span>
+                <label className={`new-request-field${errors.assignedEmployeeId ? ' new-request-field--error' : ''}`}>
+                  <span className="new-request-label">
+                    {assignedRequired ? required('Исполнитель') : 'Исполнитель'}
+                  </span>
                   <SearchableSelect
                     options={assignedEmployeeOptions}
                     value={values.assignedEmployeeId}
@@ -345,6 +411,10 @@ export default function NewRequestDesign({
                     searchPlaceholder="Начните вводить ФИО или специализацию"
                     ariaLabel="Исполнитель"
                   />
+                  {assignedRequired ? (
+                    <span className="new-request-hint">Для статуса «В ремонте» исполнитель обязателен.</span>
+                  ) : null}
+                  {errorFor(errors, 'assignedEmployeeId')}
                 </label>
 
                 <label className="new-request-field">
@@ -370,6 +440,34 @@ export default function NewRequestDesign({
                   {errorFor(errors, 'plannedReadyOn')}
                 </label>
               </div>
+
+              {values.primaryOrderId ? (
+                <div className="new-request-warranty">
+                  <div className="new-request-warranty-title">
+                    Гарантийный случай по заявке № {warrantyCoverage?.number ?? values.primaryOrderId}
+                  </div>
+                  {activeWarrantyWorks.length === 0 && activeWarrantyParts.length === 0 ? (
+                    <div className="new-request-warranty-empty">
+                      Действующих гарантийных работ и деталей не найдено.
+                    </div>
+                  ) : (
+                    <div className="new-request-warranty-list">
+                      {activeWarrantyWorks.map((work) => (
+                        <div key={`w-${work.work_type_id}`} className="new-request-warranty-item">
+                          <span>{work.name}</span>
+                          <span>до {work.warranty_until ? formatDateOnly(work.warranty_until) : '—'}</span>
+                        </div>
+                      ))}
+                      {activeWarrantyParts.map((part) => (
+                        <div key={`p-${part.part_id}`} className="new-request-warranty-item">
+                          <span>{part.name}</span>
+                          <span>до {part.warranty_until ? formatDateOnly(part.warranty_until) : '—'}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : null}
 
               {mode === 'edit' ? (
                 <>
@@ -422,14 +520,23 @@ export default function NewRequestDesign({
             {mode === 'edit' && order ? (
               <OrderDetailsSection order={order} onChanged={onOrderChanged ?? (() => undefined)} />
             ) : null}
+            </fieldset>
 
             <div className="new-request-actions">
-              <button type="submit" className="new-request-primary" disabled={submitting}>
-                {submitting ? 'Сохранение…' : 'Сохранить'}
-              </button>
-              <button type="button" className="new-request-secondary" onClick={onCancel} disabled={submitting}>
-                Отмена
-              </button>
+              {locked ? (
+                <button type="button" className="new-request-secondary" onClick={onCancel}>
+                  Вернуться к списку
+                </button>
+              ) : (
+                <>
+                  <button type="submit" className="new-request-primary" disabled={submitting}>
+                    {submitting ? 'Сохранение…' : 'Сохранить'}
+                  </button>
+                  <button type="button" className="new-request-secondary" onClick={onCancel} disabled={submitting}>
+                    Отмена
+                  </button>
+                </>
+              )}
             </div>
           </form>
         </main>

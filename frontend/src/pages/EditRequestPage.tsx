@@ -76,6 +76,17 @@ export default function EditRequestPage() {
   const [employees, setEmployees] = useState<EmployeeItem[]>([]);
   const [dictionariesLoading, setDictionariesLoading] = useState(true);
 
+  const locked = order ? ['Выдана', 'Отменена'].includes(order.status.name) : false;
+  const totalForIssue = order
+    ? Number(order.totals?.works_total ?? 0) + Number(order.totals?.parts_total ?? 0)
+    : 0;
+  const paidForIssue = order ? Number(order.totals?.paid_total ?? 0) - Number(order.totals?.refunded_total ?? 0) : 0;
+  const warrantyFree = Boolean(order?.warranty_active) && totalForIssue <= 0.005 && paidForIssue <= 0.005;
+  const canIssue = Boolean(order) && (
+    (totalForIssue > 0 && paidForIssue + 0.001 >= totalForIssue && paidForIssue <= totalForIssue + 0.001)
+    || warrantyFree
+  );
+
   useEffect(() => {
     let cancelled = false;
 
@@ -163,6 +174,14 @@ export default function EditRequestPage() {
     if (!values.clientId) next.clientId = 'Выберите клиента.';
     if (!values.deviceId) next.deviceId = 'Выберите устройство.';
     if (!values.statusId) next.statusId = 'Выберите статус заявки.';
+    const inProgressStatus = statuses.find((status) => status.name === 'В ремонте');
+    if (inProgressStatus && values.statusId === String(inProgressStatus.id) && !values.assignedEmployeeId) {
+      next.assignedEmployeeId = 'Для статуса «В ремонте» выберите исполнителя.';
+    }
+    const issuedStatus = statuses.find((status) => status.name === 'Выдана');
+    if (issuedStatus && values.statusId === String(issuedStatus.id) && !canIssue) {
+      next.statusId = 'Статус «Выдана» доступен только после полной оплаты заявки.';
+    }
     if (!values.acceptedEmployeeId) next.acceptedEmployeeId = 'Выберите принявшего сотрудника.';
     if (!values.submissionMethod) next.submissionMethod = 'Выберите способ подачи заявки.';
 
@@ -185,7 +204,7 @@ export default function EditRequestPage() {
   };
 
   const submit = async () => {
-    if (!order || submitting) {
+    if (!order || submitting || locked) {
       return;
     }
 
@@ -275,6 +294,8 @@ export default function EditRequestPage() {
       mode="edit"
       orderNumber={order.number}
       order={order}
+      locked={locked}
+      canIssue={canIssue}
       showCreateLinks={false}
       values={values}
       errors={errors}

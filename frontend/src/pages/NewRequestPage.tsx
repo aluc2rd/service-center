@@ -159,7 +159,7 @@ export default function NewRequestPage() {
 
     Promise.all([
       clientsApi.getList({ per_page: 100 }),
-      devicesApi.getList({ per_page: 100 }),
+      devicesApi.getList({ per_page: 100, available_only: true }),
       dictionariesApi.getStatuses(),
       dictionariesApi.getEmployees(),
       dictionariesApi.getDeviceTypes(),
@@ -238,6 +238,10 @@ export default function NewRequestPage() {
     if (!values.clientId) next.clientId = 'Выберите клиента.';
     if (!values.deviceId) next.deviceId = 'Выберите устройство.';
     if (!values.statusId) next.statusId = 'Выберите статус заявки.';
+    const inProgressStatus = statuses.find((status) => status.name === 'В ремонте');
+    if (inProgressStatus && values.statusId === String(inProgressStatus.id) && !values.assignedEmployeeId) {
+      next.assignedEmployeeId = 'Для статуса «В ремонте» выберите исполнителя.';
+    }
     if (!values.acceptedEmployeeId) next.acceptedEmployeeId = 'Выберите принявшего сотрудника.';
     if (!values.submissionMethod) next.submissionMethod = 'Выберите способ подачи заявки.';
 
@@ -269,7 +273,7 @@ export default function NewRequestPage() {
       request_status_id: Number(values.statusId),
       accepted_employee_id: Number(values.acceptedEmployeeId),
       assigned_employee_id: values.assignedEmployeeId ? Number(values.assignedEmployeeId) : null,
-      primary_order_id: null,
+      primary_order_id: values.primaryOrderId ? Number(values.primaryOrderId) : null,
       submission_method: values.submissionMethod,
       claimed_defect: values.claimedDefect.trim(),
       intake_condition: values.intakeCondition.trim() || null,

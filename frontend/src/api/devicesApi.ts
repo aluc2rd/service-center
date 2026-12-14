@@ -5,6 +5,7 @@ export interface DeviceFilters {
   search?: string;
   device_type_id?: number;
   manufacturer?: string;
+  available_only?: boolean;
   sort?: string;
   order?: 'asc' | 'desc';
   page?: number;
